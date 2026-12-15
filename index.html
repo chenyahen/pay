@@ -1,0 +1,1240 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>2027 京都結帳管家</title>
+    <!-- 載入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 載入 Google Fonts (Noto Sans TC & Inter) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Noto Sans TC"', 'Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        cream: {
+                            50: '#FDFBF7',
+                            100: '#F8F4EC',
+                            200: '#EFE7D8',
+                            300: '#E2D4BC',
+                        },
+                        sage: {
+                            50: '#F4F7F4',
+                            100: '#E4ECE5',
+                            500: '#6B8E73',
+                            600: '#55755C',
+                            700: '#435E49',
+                        },
+                        terracotta: {
+                            50: '#FCF5F2',
+                            100: '#F8E7E0',
+                            400: '#E07A5F',
+                            500: '#D16347',
+                            600: '#B84D32',
+                        },
+                        mustard: {
+                            50: '#FEFBF3',
+                            100: '#FCF3D9',
+                            500: '#D9A036',
+                            600: '#B88221',
+                        },
+                        ink: {
+                            700: '#4A453E',
+                            800: '#332F2A',
+                            900: '#1F1C19',
+                        }
+                    },
+                    boxShadow: {
+                        'soft': '0 4px 20px -2px rgba(51, 47, 42, 0.06)',
+                        'nav': '0 -4px 20px -2px rgba(51, 47, 42, 0.08)',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* 基礎樣式與隱藏捲軸 */
+        body {
+            background-color: #FDFBF7;
+            color: #332F2A;
+            -webkit-tap-highlight-color: transparent;
+            overscroll-behavior-y: none;
+        }
+        /* 自訂勾選框動畫 */
+        .custom-checkbox:checked + div {
+            background-color: #6B8E73;
+            border-color: #6B8E73;
+        }
+        .custom-checkbox:checked + div svg {
+            display: block;
+        }
+        /* 隱藏數字輸入框上下箭頭 */
+        input[type=number]::-webkit-inner-spin-button, 
+        input[type=number]::-webkit-outer-spin-button { 
+            -webkit-appearance: none; 
+            margin: 0; 
+        }
+        input[type=number] {
+            -moz-appearance: textfield;
+        }
+        /* 平滑淡入 */
+        .tab-panel {
+            animation: fadeIn 0.2s ease-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="min-h-screen pb-24 select-none">
+
+    <!-- 頂部固定資訊列 -->
+    <header class="sticky top-0 z-30 bg-cream-50/95 backdrop-blur-md border-b border-cream-200 px-4 pt-3.5 pb-3 shadow-xs">
+        <div class="max-w-lg mx-auto space-y-2.5">
+            <!-- 標題與可展開匯率設定按鈕 -->
+            <div class="flex items-center justify-between gap-2">
+                <div>
+                    <div class="flex items-center gap-1.5">
+                        <span class="text-lg">⛩️</span>
+                        <h1 class="text-base sm:text-lg font-bold text-ink-900 tracking-tight">2027 京都結帳管家</h1>
+                    </div>
+                    <p class="text-[11px] text-ink-700 font-medium">2027/04/06 – 04/10 ｜ 三卡攻略・記帳・溝通卡</p>
+                </div>
+                <button type="button" onclick="toggleRateSetting()" 
+                    class="text-[11px] font-bold text-ink-700 bg-cream-100 hover:bg-cream-200 border border-cream-300 rounded-full px-2.5 py-1 flex items-center gap-1 transition-colors shrink-0">
+                    <span>⚙️ 匯率</span>
+                    <span id="headerRateDisplay" class="text-terracotta-600">0.2072</span>
+                </button>
+            </div>
+
+            <!-- 可收合的匯率微調列 -->
+            <div id="rateSettingDrawer" class="hidden bg-cream-100 border border-cream-300 rounded-2xl px-3 py-2 flex items-center justify-between gap-2">
+                <span class="text-xs font-bold text-ink-800">設定日幣匯率 (1 JPY)：</span>
+                <div class="flex items-center gap-1.5">
+                    <input type="number" id="exchangeRateInput" step="0.0001" value="0.2072" 
+                        class="w-20 text-right font-bold text-sm text-terracotta-600 bg-white rounded-lg px-2 py-1 border border-cream-300 focus:outline-none focus:border-terracotta-400"
+                        onchange="updateExchangeRate(this.value)" oninput="updateExchangeRate(this.value)">
+                    <span class="text-xs font-bold text-ink-700">NT$</span>
+                </div>
+            </div>
+
+            <!-- 快速日幣換算台幣橫幅 -->
+            <div class="bg-white border border-cream-300 rounded-2xl p-2 shadow-2xs flex items-center gap-2">
+                <div class="relative flex-1 flex items-center">
+                    <span class="absolute left-2.5 text-sm font-bold text-ink-700">¥</span>
+                    <input type="number" id="quickJpyInput" placeholder="輸入日幣換算..." 
+                        oninput="onQuickJpyInput(this.value)"
+                        class="w-full pl-6 pr-7 py-1.5 bg-cream-50 rounded-xl text-sm sm:text-base font-bold text-ink-900 placeholder:font-normal placeholder:text-xs focus:outline-none focus:ring-2 focus:ring-terracotta-400/40 focus:bg-white">
+                    <button type="button" id="clearQuickJpyBtn" onclick="clearQuickJpy()" aria-label="清除金額"
+                        class="hidden absolute right-1.5 w-5 h-5 rounded-full bg-cream-200 text-ink-700 text-xs flex items-center justify-center hover:bg-cream-300">✕</button>
+                </div>
+
+                <div class="text-right shrink-0 px-1">
+                    <div class="text-[10px] text-ink-700 leading-none">約合台幣</div>
+                    <div id="quickTwdOutput" class="text-sm sm:text-base font-bold text-terracotta-600 mt-0.5">NT$ 0</div>
+                </div>
+
+                <!-- 快捷帶入按鈕 -->
+                <div class="flex items-center gap-1 shrink-0 border-l border-cream-200 pl-2">
+                    <button type="button" onclick="applyQuickJpyToAdvisor()" title="帶入怎麼刷試算"
+                        class="px-2 py-1.5 rounded-xl bg-terracotta-50 hover:bg-terracotta-100 text-terracotta-600 font-bold text-[11px] transition-colors">
+                        怎麼刷
+                    </button>
+                    <button type="button" onclick="applyQuickJpyToLogger()" title="帶入記一筆"
+                        class="px-2 py-1.5 rounded-xl bg-sage-50 hover:bg-sage-100 text-sage-700 font-bold text-[11px] transition-colors">
+                        記一筆
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- 全域提示訊息 Toast (取代 alert) -->
+    <div id="toastMessage" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-opacity duration-300">
+        <div class="bg-ink-900/90 text-white text-sm font-medium px-4 py-2.5 rounded-full shadow-lg flex items-center gap-2 whitespace-nowrap">
+            <span id="toastIcon">✅</span>
+            <span id="toastText">已儲存</span>
+        </div>
+    </div>
+
+    <!-- 主內容區 -->
+    <main class="max-w-lg mx-auto px-4 pt-4">
+
+        <!-- ==================== TAB 1: 怎麼刷 (Smart Card Advisor) ==================== -->
+        <section id="tab-advisor" class="tab-panel space-y-4">
+            <!-- 消費情境與金額輸入卡片 -->
+            <div class="bg-white rounded-3xl p-5 shadow-soft border border-cream-200 space-y-4">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-base font-bold text-ink-900 flex items-center gap-2">
+                        <span class="w-7 h-7 rounded-full bg-terracotta-100 text-terracotta-600 flex items-center justify-center text-sm">💡</span>
+                        選擇消費場景
+                    </h2>
+                    <span class="text-xs text-ink-700 bg-cream-100 px-2.5 py-1 rounded-full">即時推薦</span>
+                </div>
+
+                <!-- 四大情境按鈕網格 -->
+                <div class="grid grid-cols-2 gap-2.5" id="scenarioGrid">
+                    <button type="button" onclick="selectScenario('paypay')" data-scenario="paypay"
+                        class="scenario-btn active text-left p-3.5 rounded-2xl border-2 border-terracotta-400 bg-terracotta-50 transition-all">
+                        <div class="text-lg mb-1">🏪</div>
+                        <div class="font-bold text-sm text-ink-900">超商 / PayPay 掃碼</div>
+                        <div class="text-xs text-ink-700 mt-0.5">小額零食、飲料、支援掃碼</div>
+                    </button>
+
+                    <button type="button" onclick="selectScenario('dining')" data-scenario="dining"
+                        class="scenario-btn text-left p-3.5 rounded-2xl border-2 border-cream-200 bg-cream-50 hover:bg-cream-100 transition-all">
+                        <div class="text-lg mb-1">🍜</div>
+                        <div class="font-bold text-sm text-ink-900">一般餐廳 / 實體刷卡</div>
+                        <div class="text-xs text-ink-700 mt-0.5">餐廳用餐、交通感應、一般店</div>
+                    </button>
+
+                    <button type="button" onclick="selectScenario('luxury')" data-scenario="luxury"
+                        class="scenario-btn text-left p-3.5 rounded-2xl border-2 border-cream-200 bg-cream-50 hover:bg-cream-100 transition-all">
+                        <div class="text-lg mb-1">👜</div>
+                        <div class="font-bold text-sm text-ink-900">精品百貨 / LV 大額</div>
+                        <div class="text-xs text-ink-700 mt-0.5">高島屋、專櫃精品、高單價</div>
+                    </button>
+
+                    <button type="button" onclick="selectScenario('drugstore')" data-scenario="drugstore"
+                        class="scenario-btn text-left p-3.5 rounded-2xl border-2 border-cream-200 bg-cream-50 hover:bg-cream-100 transition-all">
+                        <div class="text-lg mb-1">💊</div>
+                        <div class="font-bold text-sm text-ink-900">藥妝 / 伴手禮採購</div>
+                        <div class="text-xs text-ink-700 mt-0.5">松本清、唐吉訶德、免稅店</div>
+                    </button>
+                </div>
+
+                <!-- 試算日幣金額輸入 -->
+                <div class="pt-1">
+                    <label class="block text-xs font-bold text-ink-700 mb-1.5">預估結帳金額（選填，可自動試算省多少）</label>
+                    <div class="relative flex items-center">
+                        <span class="absolute left-3.5 text-base font-bold text-ink-700">¥</span>
+                        <input type="number" id="advisorJpyInput" placeholder="例如：1500 或 114400" 
+                            oninput="renderAdvisorResult()"
+                            class="w-full pl-8 pr-28 py-3 bg-cream-50 border border-cream-300 rounded-2xl text-base font-bold text-ink-900 focus:outline-none focus:border-terracotta-400 focus:bg-white transition-colors">
+                        <span id="advisorTwdPreview" class="absolute right-3.5 text-xs font-bold text-terracotta-600 bg-terracotta-50 px-2.5 py-1 rounded-lg">
+                            ≈ NT$ 0
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 推薦結果卡片 (依照使用者指定的簡潔格式設計) -->
+            <div id="advisorResultCard" class="bg-white rounded-3xl p-5 shadow-soft border-2 border-sage-500/30 space-y-4">
+                <!-- 由 JS 動態渲染內容 -->
+            </div>
+        </section>
+
+        <!-- ==================== TAB 2: 記一筆 (Expense Logger & Summary) ==================== -->
+        <section id="tab-logger" class="tab-panel hidden space-y-4">
+            
+            <!-- 總計儀表板 -->
+            <div class="bg-gradient-to-br from-ink-800 to-ink-900 text-cream-50 rounded-3xl p-5 shadow-soft">
+                <div class="flex items-center justify-between mb-3">
+                    <span class="text-xs font-medium text-cream-300 tracking-wider">京都旅費總覽</span>
+                    <button type="button" onclick="copyReportToClipboard()" 
+                        class="text-xs bg-white/15 hover:bg-white/25 active:scale-95 text-white px-3 py-1.5 rounded-full font-medium flex items-center gap-1.5 transition-all">
+                        <span>📋</span> 複製LINE/記事本報表
+                    </button>
+                </div>
+                <div class="grid grid-cols-2 gap-4 items-end">
+                    <div>
+                        <div class="text-xs text-cream-300">累計總花費</div>
+                        <div class="text-2xl font-bold text-white mt-0.5" id="totalJpyDisplay">¥ 0</div>
+                        <div class="text-xs text-cream-200 mt-0.5" id="totalTwdDisplay">約 NT$ 0</div>
+                    </div>
+                    <div class="text-right border-l border-white/15 pl-4">
+                        <div class="text-xs text-cream-300">預估總回饋</div>
+                        <div class="text-2xl font-bold text-mustard-500 mt-0.5" id="totalRewardDisplay">NT$ 0</div>
+                        <div class="text-xs text-cream-300 mt-0.5">依各卡回饋率估算</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 新增記帳表單 -->
+            <div class="bg-white rounded-3xl p-5 shadow-soft border border-cream-200 space-y-3.5">
+                <h2 class="text-base font-bold text-ink-900 flex items-center gap-2">
+                    <span class="w-7 h-7 rounded-full bg-mustard-100 text-mustard-600 flex items-center justify-center text-sm">✍️</span>
+                    新增一筆消費
+                </h2>
+
+                <div class="grid grid-cols-1 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-ink-700 mb-1">消費項目 / 店家</label>
+                        <input type="text" id="logItemInput" placeholder="例如：高島屋 LV、Lawson 零食、利木津巴士" 
+                            class="w-full px-3.5 py-2.5 bg-cream-50 border border-cream-300 rounded-xl text-sm text-ink-900 focus:outline-none focus:border-sage-500 focus:bg-white">
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <div>
+                            <label class="block text-xs font-bold text-ink-700 mb-1">日幣金額 (JPY)</label>
+                            <div class="relative flex items-center">
+                                <span class="absolute left-3 text-sm font-bold text-ink-700">¥</span>
+                                <input type="number" id="logJpyInput" placeholder="0" oninput="updateLogTwdPreview()"
+                                    class="w-full pl-7 pr-2 py-2.5 bg-cream-50 border border-cream-300 rounded-xl text-sm font-bold text-ink-900 focus:outline-none focus:border-sage-500 focus:bg-white">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-ink-700 mb-1">約合台幣 (自動換算)</label>
+                            <div id="logTwdPreview" class="w-full px-3.5 py-2.5 bg-cream-100 border border-cream-200 rounded-xl text-sm font-bold text-ink-700">
+                                NT$ 0
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-2.5">
+                        <div class="col-span-2">
+                            <label class="block text-xs font-bold text-ink-700 mb-1">使用卡片 / 支付方式</label>
+                            <select id="logCardSelect" onchange="onLogCardChange()"
+                                class="w-full px-3 py-2.5 bg-cream-50 border border-cream-300 rounded-xl text-sm font-medium text-ink-900 focus:outline-none focus:border-sage-500 focus:bg-white">
+                                <option value="taishin">台新 Richart 卡 (Pay著刷/Pay+)</option>
+                                <option value="cathay">國泰世華 CUBE 卡 (趣旅行)</option>
+                                <option value="union">聯邦銀行實體卡 (LV/精品)</option>
+                                <option value="cash">現金 / ICOCA 交通卡</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-ink-700 mb-1">預估回饋 %</label>
+                            <div class="relative flex items-center">
+                                <input type="number" id="logRateInput" step="0.1" value="3.8"
+                                    class="w-full pl-3 pr-6 py-2.5 bg-cream-50 border border-cream-300 rounded-xl text-sm font-bold text-sage-700 focus:outline-none focus:border-sage-500 focus:bg-white">
+                                <span class="absolute right-2.5 text-xs font-bold text-ink-700">%</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <button type="button" onclick="addExpenseLog()" 
+                    class="w-full py-3 bg-sage-600 hover:bg-sage-700 active:scale-[0.99] text-white font-bold text-sm rounded-2xl shadow-sm transition-all flex items-center justify-center gap-2 mt-1">
+                    <span>＋</span> 新增記帳
+                </button>
+            </div>
+
+            <!-- 分銀行卡別統計卡片 (含剩餘回饋額度追蹤備註) -->
+            <div class="space-y-2.5">
+                <h3 class="text-sm font-bold text-ink-800 px-1">分銀行卡別累計與額度追蹤</h3>
+                <div id="perCardSummaryContainer" class="space-y-2.5">
+                    <!-- 由 JS 動態渲染 -->
+                </div>
+            </div>
+
+            <!-- 消費明細列表 -->
+            <div class="space-y-2.5 pt-1">
+                <div class="flex items-center justify-between px-1">
+                    <h3 class="text-sm font-bold text-ink-800">消費明細紀錄 (<span id="expenseCountBadge">0</span>)</h3>
+                    <button type="button" id="clearAllBtn" onclick="confirmClearAllExpenses()" class="text-xs text-terracotta-600 hover:underline hidden">
+                        清空全部紀錄
+                    </button>
+                </div>
+                <div id="expenseHistoryList" class="space-y-2">
+                    <!-- 由 JS 動態渲染 -->
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 3: 三卡設定 (My 3 Cards & Pre-trip Checklist) ==================== -->
+        <section id="tab-cards" class="tab-panel hidden space-y-4">
+            <div class="bg-sage-50 border border-sage-500/25 rounded-3xl p-4 flex items-center justify-between">
+                <div>
+                    <h2 class="text-base font-bold text-sage-700">出發前設定檢查清單</h2>
+                    <p class="text-xs text-ink-700 mt-0.5">在家先完成方案切換與綁定，日本結帳免手忙腳亂</p>
+                </div>
+                <div class="text-right">
+                    <span id="checklistProgressText" class="text-lg font-bold text-sage-700">0/7</span>
+                    <div class="text-[11px] text-ink-700">已完成</div>
+                </div>
+            </div>
+
+            <!-- 三張卡片設定手風琴區塊 -->
+            <div id="cardsChecklistContainer" class="space-y-3">
+                <!-- 由 JS 動態渲染 -->
+            </div>
+
+            <!-- 2027 Q2 更新小提醒 -->
+            <div class="bg-mustard-50 border border-mustard-500/30 rounded-2xl p-4 text-xs text-ink-800 space-y-1.5">
+                <div class="font-bold text-mustard-600 flex items-center gap-1.5">
+                    <span>📅</span> 2027 年 4 月出發前提醒
+                </div>
+                <p class="leading-relaxed text-ink-700">
+                    旅遊期間為 <strong>2027/04/06 – 04/10</strong>（適逢 2027 年第二季）。出發前 1 週（約 3 月底至 4 月初）記得再次確認各銀行最新回饋上限與登錄資格喔！
+                </p>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 4: 日文溝通 (Japanese Cashier Cards) ==================== -->
+        <section id="tab-japanese" class="tab-panel hidden space-y-4">
+            <div class="bg-terracotta-50 border border-terracotta-400/30 rounded-3xl p-4">
+                <h2 class="text-base font-bold text-terracotta-600 flex items-center gap-2">
+                    <span>🗣️</span> 結帳日文溝通字卡
+                </h2>
+                <p class="text-xs text-ink-700 mt-1">點擊任一張字卡可放大至<strong>全螢幕高對比模式</strong>，直接拿給日本店員看最精準！</p>
+            </div>
+
+            <div id="japaneseCardsContainer" class="space-y-3">
+                <!-- 由 JS 動態渲染 -->
+            </div>
+        </section>
+
+    </main>
+
+    <!-- 底部固定導航列 (4 Tabs, Non-swiping) -->
+    <nav class="fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-cream-200 shadow-nav pb-safe">
+        <div class="max-w-lg mx-auto grid grid-cols-4 h-16">
+            <button type="button" onclick="switchTab('advisor')" data-tab="advisor"
+                class="nav-btn active flex flex-col items-center justify-center gap-1 text-terracotta-600 transition-colors">
+                <span class="text-xl leading-none">💳</span>
+                <span class="text-[11px] font-bold">怎麼刷</span>
+            </button>
+
+            <button type="button" onclick="switchTab('logger')" data-tab="logger"
+                class="nav-btn flex flex-col items-center justify-center gap-1 text-ink-700 hover:text-ink-900 transition-colors">
+                <span class="text-xl leading-none">📝</span>
+                <span class="text-[11px] font-medium">記一筆</span>
+            </button>
+
+            <button type="button" onclick="switchTab('cards')" data-tab="cards"
+                class="nav-btn flex flex-col items-center justify-center gap-1 text-ink-700 hover:text-ink-900 transition-colors">
+                <span class="text-xl leading-none">✅</span>
+                <span class="text-[11px] font-medium">三卡設定</span>
+            </button>
+
+            <button type="button" onclick="switchTab('japanese')" data-tab="japanese"
+                class="nav-btn flex flex-col items-center justify-center gap-1 text-ink-700 hover:text-ink-900 transition-colors">
+                <span class="text-xl leading-none">🇯🇵</span>
+                <span class="text-[11px] font-medium">日文溝通</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- 全螢幕日文溝通字卡 Modal -->
+    <div id="jpFullscreenModal" class="fixed inset-0 z-50 bg-ink-900/95 backdrop-blur-sm hidden flex-col justify-between p-6 text-white" onclick="closeJpModal()">
+        <div class="flex items-center justify-between">
+            <span id="modalJpBadge" class="text-xs font-bold bg-terracotta-500 text-white px-3 py-1 rounded-full">結帳必備</span>
+            <button type="button" onclick="closeJpModal()" class="w-10 h-10 rounded-full bg-white/15 flex items-center justify-center text-xl font-bold">✕</button>
+        </div>
+
+        <div class="my-auto bg-white text-ink-900 rounded-3xl p-7 shadow-2xl space-y-5 border-4 border-terracotta-400" onclick="event.stopPropagation()">
+            <div class="text-sm font-bold text-terracotta-600 flex items-center gap-1.5">
+                <span>👉</span> <span id="modalJpTitle">請用日幣（JPY）結帳</span>
+            </div>
+            <p id="modalJpMain" class="text-2xl sm:text-3xl font-bold leading-snug tracking-wide text-ink-900">
+                日本円（JPY）でお支払いをお願いします。
+            </p>
+            <p id="modalJpSub" class="text-base sm:text-lg font-medium leading-relaxed text-ink-700 border-t border-cream-200 pt-4">
+                外貨建て（米ドル・台湾ドルなど）ではなく、日本円のまま決済してください。
+            </p>
+            <div class="bg-cream-100 rounded-2xl p-3.5 space-y-1">
+                <div class="text-xs font-bold text-ink-700">🗣️ 口頭唸法（羅馬拼音）</div>
+                <div id="modalJpRomaji" class="text-sm font-bold text-sage-700">Ni-hon-en de o-ne-gai shi-ma-su.</div>
+            </div>
+        </div>
+
+        <div class="text-center text-xs text-cream-300 pb-2">
+            點擊畫面任意處或右上角 ✕ 關閉全螢幕字卡
+        </div>
+    </div>
+
+    <!-- 自訂確認刪除對話框 Modal (取代 window.confirm) -->
+    <div id="confirmDialogModal" class="fixed inset-0 z-50 bg-ink-900/60 backdrop-blur-xs hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl p-6 max-w-sm w-full shadow-xl space-y-4">
+            <h3 class="text-base font-bold text-ink-900" id="confirmDialogTitle">確認刪除？</h3>
+            <p class="text-sm text-ink-700" id="confirmDialogDesc">確定要移除這筆紀錄嗎？此動作無法復原。</p>
+            <div class="grid grid-cols-2 gap-2.5 pt-2">
+                <button type="button" onclick="closeConfirmDialog()" class="py-2.5 rounded-xl bg-cream-100 text-ink-800 font-bold text-sm">取消</button>
+                <button type="button" id="confirmDialogActionBtn" class="py-2.5 rounded-xl bg-terracotta-500 text-white font-bold text-sm">確定刪除</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==================== 1. 狀態與預設資料結構 ====================
+        const STORAGE_KEY = 'kyoto_checkout_manager_2027_v1';
+
+        const CARD_META = {
+            taishin: {
+                id: 'taishin',
+                name: '台新 Richart 卡',
+                shortName: '台新 Pay+ / Pay著刷',
+                badgeBg: 'bg-terracotta-100 text-terracotta-600',
+                defaultRate: 3.8,
+                defaultQuotaNote: 'Pay著刷最高 3.8%（留意 Richart Life 優惠券與上限）'
+            },
+            cathay: {
+                id: 'cathay',
+                name: '國泰世華 CUBE 卡',
+                shortName: 'CUBE 趣旅行 / Apple Pay',
+                badgeBg: 'bg-sage-100 text-sage-700',
+                defaultRate: 3.0,
+                defaultQuotaNote: '趣旅行 3%～3.3% 小樹點無上限'
+            },
+            union: {
+                id: 'union',
+                name: '聯邦銀行實體卡',
+                shortName: '聯邦實體卡 (LV/精品)',
+                badgeBg: 'bg-mustard-100 text-mustard-600',
+                defaultRate: 2.5,
+                defaultQuotaNote: 'LV / 百貨大額實體刷卡主力（依當期活動追蹤）'
+            },
+            cash: {
+                id: 'cash',
+                name: '現金 / ICOCA 交通卡',
+                shortName: '日幣現金 / 交通卡',
+                badgeBg: 'bg-cream-200 text-ink-800',
+                defaultRate: 0,
+                defaultQuotaNote: '神社拜觀料、小攤販與交通備用'
+            }
+        };
+
+        const SCENARIO_RULES = {
+            paypay: {
+                title: '超商 / PayPay 掃碼',
+                primaryCardId: 'taishin',
+                primaryTitle: '台新 Pay+（Richart 卡「Pay著刷」方案）',
+                rateMin: 3.0,
+                rateMax: 3.8,
+                rateLabel: '約 3%～3.8%',
+                backupTitle: '國泰世華 CUBE 卡（Apple Pay 感應）',
+                reminders: [
+                    '結帳時出示「台新 Pay+」支援日本 PayPay 掃碼付款，可省 1.5% 海外交易手續費。',
+                    '若店家不支援掃碼僅能感應刷卡，直接改用 Apple Pay 刷國泰 CUBE 卡。'
+                ]
+            },
+            dining: {
+                title: '一般餐廳 / 實體刷卡',
+                primaryCardId: 'cathay',
+                primaryTitle: '國泰世華 CUBE 卡（切換「趣旅行」＋ Apple Pay）',
+                rateMin: 3.0,
+                rateMax: 3.3,
+                rateLabel: '約 3%～3.3%',
+                backupTitle: '台新 Richart 卡（實體刷卡 / 台新 Pay+）',
+                reminders: [
+                    '海外實體餐廳與交通感應享 3%～3.3% 小樹點無上限（需扣 1.5% 海外手續費）。',
+                    '刷卡機若跳出幣別選擇，務必請店員以「日幣 (JPY)」結帳。'
+                ]
+            },
+            luxury: {
+                title: '精品百貨 / LV 大額',
+                primaryCardId: 'union',
+                primaryTitle: '聯邦銀行實體卡（LV / 精品大額主力）',
+                rateMin: 2.5,
+                rateMax: 4.0,
+                rateLabel: '約 2.5%～4%',
+                backupTitle: '國泰世華 CUBE 卡（Apple Pay 感應，3%～3.3% 無上限）',
+                reminders: [
+                    '大額精品建議使用實體卡插卡或感應，結帳前先確認信用額度充足。',
+                    '出示日文溝通字卡要求「日本円 (JPY) 結帳」，並於百貨退稅櫃檯辦理退稅。'
+                ]
+            },
+            drugstore: {
+                title: '藥妝 / 伴手禮採購',
+                primaryCardId: 'taishin',
+                primaryTitle: '台新 Pay+（支援 PayPay 藥妝店）或 CUBE 卡感應',
+                rateMin: 3.0,
+                rateMax: 3.8,
+                rateLabel: '約 3%～3.8%',
+                backupTitle: '國泰世華 CUBE 卡（Apple Pay 感應）',
+                reminders: [
+                    '松本清、唐吉訶德等大型藥妝多數支援 PayPay（用台新 Pay+ 掃碼免 1.5% 手續費）。',
+                    '滿 ¥5,000（未稅）記得走免稅專用櫃檯出示護照辦理退稅。'
+                ]
+            }
+        };
+
+        const DEFAULT_CHECKLIST = [
+            {
+                cardId: 'taishin',
+                cardName: '台新 Richart 卡',
+                tag: '超商 / PayPay 掃碼主力',
+                colorClass: 'border-terracotta-400/40 bg-terracotta-50/40',
+                badgeClass: 'bg-terracotta-100 text-terracotta-600',
+                items: [
+                    { id: 'ts_1', text: '改方案為「Pay著刷」', done: false },
+                    { id: 'ts_2', text: '領取「Richart Life」優惠', done: false },
+                    { id: 'ts_3', text: '確認已綁定台新 Pay+（可掃日本 PayPay）', done: false }
+                ]
+            },
+            {
+                cardId: 'cathay',
+                cardName: '國泰世華 CUBE App',
+                tag: '餐廳 / 實體感應主力',
+                colorClass: 'border-sage-500/40 bg-sage-50/40',
+                badgeClass: 'bg-sage-100 text-sage-700',
+                items: [
+                    { id: 'ct_1', text: '將權益切換為「趣旅行」', done: false },
+                    { id: 'ct_2', text: '確認手機已綁定 Apple Pay', done: false }
+                ]
+            },
+            {
+                cardId: 'union',
+                cardName: '聯邦銀行',
+                tag: 'LV 精品 / 大額實體卡',
+                colorClass: 'border-mustard-500/40 bg-mustard-50/40',
+                badgeClass: 'bg-mustard-100 text-mustard-600',
+                items: [
+                    { id: 'ub_1', text: '攜帶實體卡（LV 專櫃刷卡用）', done: false },
+                    { id: 'ub_2', text: '確認可用信用額度與海外交易開通', done: false }
+                ]
+            }
+        ];
+
+        const JAPANESE_CARDS = [
+            {
+                id: 'jp_jpy',
+                badge: '結帳必備・防匯差',
+                title: '請用日幣（JPY）結帳',
+                jpMain: '日本円（JPY）でお支払いをお願いします。',
+                jpSub: '外貨建て（米ドル・台湾ドルなど）ではなく、日本円のまま決済してください。',
+                romaji: 'Ni-hon-en de o-ne-gai shi-ma-su. (請維持日幣結帳)',
+                desc: '百貨公司、LV 專櫃或餐廳刷卡機跳出台幣/美金選項時直接出示。'
+            },
+            {
+                id: 'jp_taxfree',
+                badge: '百貨・藥妝退稅',
+                title: '請問可以辦理退稅嗎？',
+                jpMain: '免税（Tax-Free）の手続きはできますか？',
+                jpSub: '免税カウンターはどこにありますか？',
+                romaji: 'Men-zei no te-tsu-zu-ki wa de-ki-ma-su-ka? (請問可以辦退稅嗎？)',
+                desc: '結帳前確認是否為免稅櫃檯，以及退稅櫃檯位置。'
+            },
+            {
+                id: 'jp_paypay',
+                badge: '台新 Pay+ 掃碼',
+                title: '支援 PayPay 掃碼付款嗎？',
+                jpMain: 'PayPay（ペイペイ）で支払えますか？',
+                jpSub: 'バーコード決済は使えますか？',
+                romaji: 'Pei-pei de shi-ha-ra-e-ma-su-ka? (可以用 PayPay 付款嗎？)',
+                desc: '超商、藥妝店或伴手禮店使用台新 Pay+ 掃碼前確認。'
+            },
+            {
+                id: 'jp_applepay',
+                badge: 'CUBE 卡感應',
+                title: '可用 Apple Pay 感應刷卡嗎？',
+                jpMain: 'クレジットカードのタッチ決済（Apple Pay）は使えますか？',
+                jpSub: 'Visa / Mastercard のタッチ決済でお願いします。',
+                romaji: 'Ta-cchi ke-ssai wa tsu-ka-e-ma-su-ka? (可以用感應支付嗎？)',
+                desc: '餐廳或一般商店使用國泰 CUBE 卡感應支付時使用。'
+            }
+        ];
+
+        // 應用程式狀態
+        let appState = {
+            exchangeRate: 0.2072,
+            selectedScenario: 'paypay',
+            expenses: [],
+            quotaNotes: {
+                taishin: 'Pay著刷最高 3.8%（出發前確認 Richart Life 優惠券）',
+                cathay: '趣旅行 3%～3.3% 小樹點無上限',
+                union: 'LV 精品 / 實體刷卡主力（依當期活動追蹤）'
+            },
+            checklist: JSON.parse(JSON.stringify(DEFAULT_CHECKLIST))
+        };
+
+        // ==================== 2. 初始化與 LocalStorage 存取 ====================
+        function loadState() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    appState = {
+                        ...appState,
+                        ...parsed,
+                        quotaNotes: { ...appState.quotaNotes, ...(parsed.quotaNotes || {}) },
+                        checklist: parsed.checklist && parsed.checklist.length ? parsed.checklist : appState.checklist
+                    };
+                }
+            } catch (e) {
+                console.error('讀取本地資料失敗:', e);
+            }
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+            } catch (e) {
+                console.error('儲存本地資料失敗:', e);
+            }
+        }
+
+        function showToast(text, icon = '✅') {
+            const toast = document.getElementById('toastMessage');
+            document.getElementById('toastText').textContent = text;
+            document.getElementById('toastIcon').textContent = icon;
+            toast.classList.remove('opacity-0');
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => {
+                toast.classList.add('opacity-0');
+            }, 2200);
+        }
+
+        // ==================== 3. 頁籤切換與匯率設定 ====================
+        function switchTab(tabName) {
+            // 隱藏所有區塊
+            document.querySelectorAll('.tab-panel').forEach(el => el.classList.add('hidden'));
+            // 顯示目標區塊
+            const target = document.getElementById(`tab-${tabName}`);
+            if (target) target.classList.remove('hidden');
+
+            // 更新底部按鈕樣式
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                const isTarget = btn.dataset.tab === tabName;
+                if (isTarget) {
+                    btn.classList.add('active', 'text-terracotta-600');
+                    btn.classList.remove('text-ink-700');
+                    btn.querySelector('span:last-child').classList.add('font-bold');
+                    btn.querySelector('span:last-child').classList.remove('font-medium');
+                } else {
+                    btn.classList.remove('active', 'text-terracotta-600');
+                    btn.classList.add('text-ink-700');
+                    btn.querySelector('span:last-child').classList.remove('font-bold');
+                    btn.querySelector('span:last-child').classList.add('font-medium');
+                }
+            });
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function toggleRateSetting() {
+            const drawer = document.getElementById('rateSettingDrawer');
+            drawer.classList.toggle('hidden');
+        }
+
+        function onQuickJpyInput(val) {
+            const jpy = parseFloat(val);
+            const clearBtn = document.getElementById('clearQuickJpyBtn');
+            const outputEl = document.getElementById('quickTwdOutput');
+
+            if (val && val.length > 0) {
+                clearBtn.classList.remove('hidden');
+            } else {
+                clearBtn.classList.add('hidden');
+            }
+
+            if (!isNaN(jpy) && jpy > 0) {
+                const twd = jpy * appState.exchangeRate;
+                outputEl.textContent = `NT$ ${formatNumber(twd)}`;
+                // 同步更新「怎麼刷」的預估金額以提供即時試算
+                const advisorInput = document.getElementById('advisorJpyInput');
+                if (advisorInput) {
+                    advisorInput.value = val;
+                    renderAdvisorResult();
+                }
+            } else {
+                outputEl.textContent = 'NT$ 0';
+            }
+        }
+
+        function clearQuickJpy() {
+            const input = document.getElementById('quickJpyInput');
+            input.value = '';
+            onQuickJpyInput('');
+            const advisorInput = document.getElementById('advisorJpyInput');
+            if (advisorInput) {
+                advisorInput.value = '';
+                renderAdvisorResult();
+            }
+            input.focus();
+        }
+
+        function applyQuickJpyToAdvisor() {
+            const val = document.getElementById('quickJpyInput').value;
+            if (val && parseFloat(val) > 0) {
+                document.getElementById('advisorJpyInput').value = val;
+                renderAdvisorResult();
+            }
+            switchTab('advisor');
+            showToast('已帶入「怎麼刷」試算金額', '💡');
+        }
+
+        function applyQuickJpyToLogger() {
+            const val = document.getElementById('quickJpyInput').value;
+            if (val && parseFloat(val) > 0) {
+                document.getElementById('logJpyInput').value = val;
+                updateLogTwdPreview();
+            }
+            switchTab('logger');
+            showToast('已帶入「記一筆」日幣金額', '📝');
+        }
+
+        function updateExchangeRate(val) {
+            const rate = parseFloat(val);
+            if (!isNaN(rate) && rate > 0) {
+                appState.exchangeRate = rate;
+                document.getElementById('headerRateDisplay').textContent = rate;
+                saveState();
+                onQuickJpyInput(document.getElementById('quickJpyInput').value);
+                renderAdvisorResult();
+                updateLogTwdPreview();
+                renderExpenseDashboard();
+            }
+        }
+
+        function formatNumber(num) {
+            return Math.round(num).toLocaleString('zh-TW');
+        }
+
+        // ==================== 4. 怎麼刷 (Smart Card Advisor) 邏輯 ====================
+        function selectScenario(scenarioKey) {
+            if (!SCENARIO_RULES[scenarioKey]) return;
+            appState.selectedScenario = scenarioKey;
+            saveState();
+
+            document.querySelectorAll('.scenario-btn').forEach(btn => {
+                const isSelected = btn.dataset.scenario === scenarioKey;
+                if (isSelected) {
+                    btn.classList.add('active', 'border-terracotta-400', 'bg-terracotta-50');
+                    btn.classList.remove('border-cream-200', 'bg-cream-50');
+                } else {
+                    btn.classList.remove('active', 'border-terracotta-400', 'bg-terracotta-50');
+                    btn.classList.add('border-cream-200', 'bg-cream-50');
+                }
+            });
+
+            renderAdvisorResult();
+        }
+
+        function renderAdvisorResult() {
+            const rule = SCENARIO_RULES[appState.selectedScenario] || SCENARIO_RULES.paypay;
+            const jpyVal = parseFloat(document.getElementById('advisorJpyInput').value) || 0;
+            const twdVal = jpyVal * appState.exchangeRate;
+
+            const previewBadge = document.getElementById('advisorTwdPreview');
+            if (previewBadge) {
+                previewBadge.textContent = `≈ NT$ ${formatNumber(twdVal)}`;
+            }
+
+            let savingText = '';
+            if (jpyVal > 0) {
+                const minSave = (twdVal * rule.rateMin) / 100;
+                const maxSave = (twdVal * rule.rateMax) / 100;
+                const saveRange = Math.round(minSave) === Math.round(maxSave)
+                    ? `NT$ ${formatNumber(maxSave)} 元`
+                    : `NT$ ${formatNumber(minSave)}～${formatNumber(maxSave)} 元`;
+                savingText = `以匯率 ${appState.exchangeRate} 估算，¥${formatNumber(jpyVal)} 約 NT$${formatNumber(twdVal)}，預估省約 ${saveRange}`;
+            } else {
+                savingText = `預估約 ${rule.rateLabel} 回饋（輸入日幣金額可自動試算省多少台幣）`;
+            }
+
+            const container = document.getElementById('advisorResultCard');
+            container.innerHTML = `
+                <div class="space-y-3">
+                    <div class="flex items-start justify-between gap-2">
+                        <div>
+                            <span class="inline-block text-[11px] font-bold bg-sage-100 text-sage-700 px-2.5 py-0.5 rounded-full mb-1">
+                                🏆 首選支付
+                            </span>
+                            <h3 class="text-base sm:text-lg font-bold text-ink-900 leading-snug">
+                                ${rule.primaryTitle}
+                            </h3>
+                        </div>
+                        <span class="shrink-0 text-xs font-bold text-terracotta-600 bg-terracotta-50 border border-terracotta-400/30 px-2.5 py-1 rounded-xl">
+                            ${rule.rateLabel}
+                        </span>
+                    </div>
+
+                    <div class="bg-sage-50/80 border border-sage-500/20 rounded-2xl p-3 text-xs sm:text-sm font-medium text-sage-700">
+                        （${savingText}）
+                    </div>
+
+                    <div class="bg-cream-50 border border-cream-200 rounded-2xl p-3 space-y-1">
+                        <div class="text-[11px] font-bold text-ink-700">🔄 備案選擇</div>
+                        <div class="text-xs sm:text-sm font-bold text-ink-900">${rule.backupTitle}</div>
+                    </div>
+
+                    <div class="space-y-1.5 pt-1">
+                        <div class="text-xs font-bold text-terracotta-600 flex items-center gap-1">
+                            <span>⚡</span> 結帳前快速提醒
+                        </div>
+                        <ul class="space-y-1 text-xs text-ink-700 list-disc pl-4 leading-relaxed">
+                            ${rule.reminders.map(r => `<li>${r}</li>`).join('')}
+                        </ul>
+                    </div>
+
+                    <div class="pt-2 border-t border-cream-200 flex items-center justify-between gap-2">
+                        <button type="button" onclick="quickLogFromAdvisor('${rule.primaryCardId}', ${rule.rateMax})"
+                            class="w-full py-2.5 px-4 bg-terracotta-500 hover:bg-terracotta-600 active:scale-[0.99] text-white font-bold text-xs sm:text-sm rounded-xl shadow-xs transition-all flex items-center justify-center gap-1.5">
+                            <span>✍️</span> 就刷這張・直接帶入「記一筆」
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function quickLogFromAdvisor(cardId, defaultRate) {
+            const jpyVal = document.getElementById('advisorJpyInput').value;
+            const rule = SCENARIO_RULES[appState.selectedScenario];
+            if (jpyVal && parseFloat(jpyVal) > 0) {
+                document.getElementById('logJpyInput').value = jpyVal;
+            }
+            document.getElementById('logItemInput').value = rule ? rule.title : '';
+            document.getElementById('logCardSelect').value = cardId;
+            document.getElementById('logRateInput').value = defaultRate;
+            updateLogTwdPreview();
+            switchTab('logger');
+            showToast('已帶入首選卡片與金額', '✍️');
+        }
+
+        // ==================== 5. 記一筆 (Expense Logger) 邏輯 ====================
+        function updateLogTwdPreview() {
+            const jpy = parseFloat(document.getElementById('logJpyInput').value) || 0;
+            const twd = jpy * appState.exchangeRate;
+            document.getElementById('logTwdPreview').textContent = `NT$ ${formatNumber(twd)}`;
+        }
+
+        function onLogCardChange() {
+            const cardId = document.getElementById('logCardSelect').value;
+            const meta = CARD_META[cardId];
+            if (meta) {
+                document.getElementById('logRateInput').value = meta.defaultRate;
+            }
+        }
+
+        function addExpenseLog() {
+            const itemInput = document.getElementById('logItemInput');
+            const jpyInput = document.getElementById('logJpyInput');
+            const cardSelect = document.getElementById('logCardSelect');
+            const rateInput = document.getElementById('logRateInput');
+
+            const jpy = parseFloat(jpyInput.value);
+            if (isNaN(jpy) || jpy <= 0) {
+                showToast('請輸入有效的日幣金額', '⚠️');
+                jpyInput.focus();
+                return;
+            }
+
+            const cardId = cardSelect.value;
+            const rate = parseFloat(rateInput.value) || 0;
+            const itemName = itemInput.value.trim() || (CARD_META[cardId] ? CARD_META[cardId].shortName : '京都消費');
+            const twd = jpy * appState.exchangeRate;
+            const rewardTwd = (twd * rate) / 100;
+
+            const newEntry = {
+                id: Date.now().toString(),
+                item: itemName,
+                jpy: jpy,
+                twd: twd,
+                cardId: cardId,
+                rate: rate,
+                rewardTwd: rewardTwd,
+                timestamp: new Date().toLocaleTimeString('zh-TW', { hour: '2-digit', minute: '2-digit' })
+            };
+
+            appState.expenses.unshift(newEntry);
+            saveState();
+
+            itemInput.value = '';
+            jpyInput.value = '';
+            updateLogTwdPreview();
+            renderExpenseDashboard();
+            showToast(`已記帳 ¥${formatNumber(jpy)}`, '✅');
+        }
+
+        function deleteExpenseLog(id) {
+            openConfirmDialog('刪除這筆消費？', '確定要移除這筆消費紀錄嗎？此動作無法復原。', () => {
+                appState.expenses = appState.expenses.filter(e => e.id !== id);
+                saveState();
+                renderExpenseDashboard();
+                showToast('已刪除該筆紀錄', '🗑️');
+            });
+        }
+
+        function confirmClearAllExpenses() {
+            openConfirmDialog('清空全部消費紀錄？', '確定要清除所有已記錄的京都花費嗎？', () => {
+                appState.expenses = [];
+                saveState();
+                renderExpenseDashboard();
+                showToast('已清空全部紀錄', '🧹');
+            });
+        }
+
+        function updateQuotaNote(cardId, val) {
+            appState.quotaNotes[cardId] = val;
+            saveState();
+        }
+
+        function renderExpenseDashboard() {
+            let totalJpy = 0;
+            let totalTwd = 0;
+            let totalReward = 0;
+
+            const cardStats = {
+                taishin: { jpy: 0, twd: 0, reward: 0, count: 0 },
+                cathay: { jpy: 0, twd: 0, reward: 0, count: 0 },
+                union: { jpy: 0, twd: 0, reward: 0, count: 0 },
+                cash: { jpy: 0, twd: 0, reward: 0, count: 0 }
+            };
+
+            appState.expenses.forEach(exp => {
+                totalJpy += exp.jpy;
+                totalTwd += exp.twd;
+                totalReward += exp.rewardTwd;
+                if (cardStats[exp.cardId]) {
+                    cardStats[exp.cardId].jpy += exp.jpy;
+                    cardStats[exp.cardId].twd += exp.twd;
+                    cardStats[exp.cardId].reward += exp.rewardTwd;
+                    cardStats[exp.cardId].count += 1;
+                }
+            });
+
+            document.getElementById('totalJpyDisplay').textContent = `¥ ${formatNumber(totalJpy)}`;
+            document.getElementById('totalTwdDisplay').textContent = `約 NT$ ${formatNumber(totalTwd)}`;
+            document.getElementById('totalRewardDisplay').textContent = `NT$ ${formatNumber(totalReward)}`;
+            document.getElementById('expenseCountBadge').textContent = appState.expenses.length;
+
+            const clearAllBtn = document.getElementById('clearAllBtn');
+            if (appState.expenses.length > 0) {
+                clearAllBtn.classList.remove('hidden');
+            } else {
+                clearAllBtn.classList.add('hidden');
+            }
+
+            // 渲染分銀行卡別統計 (僅列出三張主力卡 + 有消費時的現金)
+            const summaryContainer = document.getElementById('perCardSummaryContainer');
+            const displayCards = ['taishin', 'cathay', 'union'];
+            if (cardStats.cash.count > 0) displayCards.push('cash');
+
+            summaryContainer.innerHTML = displayCards.map(cid => {
+                const meta = CARD_META[cid];
+                const stat = cardStats[cid];
+                const noteVal = appState.quotaNotes[cid] || meta.defaultQuotaNote;
+                return `
+                    <div class="bg-white rounded-2xl p-4 border border-cream-200 shadow-2xs space-y-2.5">
+                        <div class="flex items-center justify-between gap-2">
+                            <div class="flex items-center gap-2">
+                                <span class="text-xs font-bold px-2.5 py-1 rounded-full ${meta.badgeBg}">${meta.name}</span>
+                                <span class="text-[11px] text-ink-700">${stat.count} 筆</span>
+                            </div>
+                            <div class="text-right">
+                                <div class="text-sm font-bold text-ink-900">¥ ${formatNumber(stat.jpy)}</div>
+                                <div class="text-[11px] text-ink-700">約 NT$${formatNumber(stat.twd)}｜回饋 NT$${formatNumber(stat.reward)}</div>
+                            </div>
+                        </div>
+                        ${cid !== 'cash' ? `
+                        <div class="flex items-center gap-2 bg-cream-50 rounded-xl px-2.5 py-1.5 border border-cream-200">
+                            <span class="text-[11px] font-bold text-ink-700 shrink-0">額度備註：</span>
+                            <input type="text" value="${escapeHtml(noteVal)}" 
+                                onchange="updateQuotaNote('${cid}', this.value)"
+                                class="w-full bg-transparent text-xs text-ink-800 focus:outline-none">
+                        </div>` : ''}
+                    </div>
+                `;
+            }).join('');
+
+            // 渲染消費明細列表
+            const historyList = document.getElementById('expenseHistoryList');
+            if (appState.expenses.length === 0) {
+                historyList.innerHTML = `
+                    <div class="bg-white/70 border border-dashed border-cream-300 rounded-2xl p-6 text-center text-xs text-ink-700">
+                        尚未有任何消費紀錄，結帳後在上方輸入即可自動統計！
+                    </div>
+                `;
+            } else {
+                historyList.innerHTML = appState.expenses.map(exp => {
+                    const meta = CARD_META[exp.cardId] || CARD_META.cash;
+                    return `
+                        <div class="bg-white rounded-2xl p-3.5 border border-cream-200 flex items-center justify-between gap-3">
+                            <div class="min-w-0 flex-1">
+                                <div class="flex items-center gap-1.5 mb-1">
+                                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${meta.badgeBg}">${meta.name}</span>
+                                    <span class="text-[10px] text-ink-700">${exp.timestamp}</span>
+                                </div>
+                                <div class="text-sm font-bold text-ink-900 truncate">${escapeHtml(exp.item)}</div>
+                            </div>
+                            <div class="text-right shrink-0">
+                                <div class="text-sm font-bold text-ink-900">¥ ${formatNumber(exp.jpy)}</div>
+                                <div class="text-[11px] text-sage-700 font-medium">≈ NT$${formatNumber(exp.twd)} (省$${formatNumber(exp.rewardTwd)})</div>
+                            </div>
+                            <button type="button" onclick="deleteExpenseLog('${exp.id}')" aria-label="刪除"
+                                class="w-7 h-7 rounded-full bg-cream-100 hover:bg-terracotta-100 text-ink-700 hover:text-terracotta-600 text-xs flex items-center justify-center shrink-0">
+                                ✕
+                            </button>
+                        </div>
+                    `;
+                }).join('');
+            }
+        }
+
+        function copyReportToClipboard() {
+            const cardStats = { taishin: { jpy: 0, twd: 0, reward: 0, count: 0 }, cathay: { jpy: 0, twd: 0, reward: 0, count: 0 }, union: { jpy: 0, twd: 0, reward: 0, count: 0 }, cash: { jpy: 0, twd: 0, reward: 0, count: 0 } };
+            appState.expenses.forEach(exp => {
+                if (cardStats[exp.cardId]) {
+                    cardStats[exp.cardId].jpy += exp.jpy;
+                    cardStats[exp.cardId].twd += exp.twd;
+                    cardStats[exp.cardId].reward += exp.rewardTwd;
+                    cardStats[exp.cardId].count += 1;
+                }
+            });
+
+            const activeCards = Object.keys(cardStats).filter(k => cardStats[k].count > 0);
+            let jpyLine = '尚無紀錄';
+            let twdLine = '尚無紀錄';
+            let rewardLine = '尚無紀錄';
+
+            if (activeCards.length > 0) {
+                jpyLine = activeCards.map(k => `${CARD_META[k].name} ¥${formatNumber(cardStats[k].jpy)}`).join('｜');
+                twdLine = activeCards.map(k => `${CARD_META[k].name} 約 NT$${formatNumber(cardStats[k].twd)}`).join('｜');
+                rewardLine = activeCards.map(k => `${CARD_META[k].name} 約 NT$${formatNumber(cardStats[k].reward)}`).join('｜');
+            }
+
+            const reportText = [
+                `累計日幣(分銀行卡別)：${jpyLine}`,
+                `累計台幣(分銀行卡別)：${twdLine}`,
+                `累計回饋(分銀行卡別)：${rewardLine}`,
+                `剩餘回饋額度(分銀行卡別)：台新（${appState.quotaNotes.taishin}）／國泰CUBE（${appState.quotaNotes.cathay}）／聯邦（${appState.quotaNotes.union}）`
+            ].join('\n');
+
+            const textarea = document.createElement('textarea');
+            textarea.value = reportText;
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                showToast('已複製四行報表，可直接貼上！', '📋');
+            } catch (err) {
+                showToast('複製失敗，請手動選取', '⚠️');
+            }
+            document.body.removeChild(textarea);
+        }
+
+        // ==================== 6. 三卡設定檢查清單 (Checklist) ====================
+        function toggleChecklistItem(cardId, itemId) {
+            const cardGroup = appState.checklist.find(c => c.cardId === cardId);
+            if (cardGroup) {
+                const item = cardGroup.items.find(i => i.id === itemId);
+                if (item) {
+                    item.done = !item.done;
+                    saveState();
+                    renderCardsChecklist();
+                }
+            }
+        }
+
+        function renderCardsChecklist() {
+            let totalItems = 0;
+            let doneItems = 0;
+
+            appState.checklist.forEach(group => {
+                group.items.forEach(item => {
+                    totalItems++;
+                    if (item.done) doneItems++;
+                });
+            });
+
+            document.getElementById('checklistProgressText').textContent = `${doneItems}/${totalItems}`;
+
+            const container = document.getElementById('cardsChecklistContainer');
+            container.innerHTML = appState.checklist.map(group => `
+                <div class="rounded-3xl p-4 border ${group.colorClass} space-y-3">
+                    <div class="flex items-center justify-between gap-2">
+                        <h3 class="text-sm font-bold text-ink-900">${group.cardName}</h3>
+                        <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full ${group.badgeClass}">${group.tag}</span>
+                    </div>
+                    <div class="space-y-2">
+                        ${group.items.map(item => `
+                            <label class="flex items-center gap-3 bg-white/90 p-3 rounded-2xl border border-cream-200 cursor-pointer active:scale-[0.99] transition-transform">
+                                <input type="checkbox" class="custom-checkbox hidden" ${item.done ? 'checked' : ''} 
+                                    onchange="toggleChecklistItem('${group.cardId}', '${item.id}')">
+                                <div class="w-5 h-5 rounded-lg border-2 border-cream-300 flex items-center justify-center shrink-0 transition-colors">
+                                    <svg class="w-3.5 h-3.5 text-white hidden" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path>
+                                    </svg>
+                                </div>
+                                <span class="text-xs sm:text-sm font-medium ${item.done ? 'line-through text-ink-700/60' : 'text-ink-900'}">
+                                    ${item.text}
+                                </span>
+                            </label>
+                        `).join('')}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // ==================== 7. 日文溝通字卡與確認對話框 ====================
+        function renderJapaneseCards() {
+            const container = document.getElementById('japaneseCardsContainer');
+            container.innerHTML = JAPANESE_CARDS.map(card => `
+                <button type="button" onclick="openJpModal('${card.id}')"
+                    class="w-full text-left bg-white hover:bg-cream-50 active:scale-[0.99] rounded-3xl p-4 border border-cream-200 shadow-2xs transition-all space-y-2">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-[11px] font-bold bg-terracotta-100 text-terracotta-600 px-2.5 py-0.5 rounded-full">${card.badge}</span>
+                        <span class="text-xs font-bold text-sage-700">點擊放大 ↗</span>
+                    </div>
+                    <div class="text-base font-bold text-ink-900">${card.title}</div>
+                    <div class="text-sm font-bold text-ink-800 bg-cream-50 p-2.5 rounded-xl border border-cream-200">${card.jpMain}</div>
+                    <div class="text-xs text-ink-700">${card.desc}</div>
+                </button>
+            `).join('');
+        }
+
+        function openJpModal(cardId) {
+            const card = JAPANESE_CARDS.find(c => c.id === cardId);
+            if (!card) return;
+            document.getElementById('modalJpBadge').textContent = card.badge;
+            document.getElementById('modalJpTitle').textContent = card.title;
+            document.getElementById('modalJpMain').textContent = card.jpMain;
+            document.getElementById('modalJpSub').textContent = card.jpSub;
+            document.getElementById('modalJpRomaji').textContent = card.romaji;
+
+            const modal = document.getElementById('jpFullscreenModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeJpModal() {
+            const modal = document.getElementById('jpFullscreenModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        let _pendingConfirmCallback = null;
+        function openConfirmDialog(title, desc, onConfirm) {
+            document.getElementById('confirmDialogTitle').textContent = title;
+            document.getElementById('confirmDialogDesc').textContent = desc;
+            _pendingConfirmCallback = onConfirm;
+            const modal = document.getElementById('confirmDialogModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeConfirmDialog() {
+            const modal = document.getElementById('confirmDialogModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            _pendingConfirmCallback = null;
+        }
+
+        document.getElementById('confirmDialogActionBtn').addEventListener('click', () => {
+            if (typeof _pendingConfirmCallback === 'function') {
+                _pendingConfirmCallback();
+            }
+            closeConfirmDialog();
+        });
+
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        // ==================== 8. 啟動應用程式 ====================
+        window.addEventListener('DOMContentLoaded', () => {
+            loadState();
+            document.getElementById('exchangeRateInput').value = appState.exchangeRate;
+            document.getElementById('headerRateDisplay').textContent = appState.exchangeRate;
+            selectScenario(appState.selectedScenario);
+            renderExpenseDashboard();
+            renderCardsChecklist();
+            renderJapaneseCards();
+        });
+    </script>
+</body>
+</html>
