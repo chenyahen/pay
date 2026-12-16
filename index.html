@@ -145,13 +145,23 @@
 
             <!-- 可收合的匯率微調列 -->
             <div id="rateSettingDrawer"
-                class="hidden bg-cream-100 border border-cream-300 rounded-2xl px-3 py-2 flex items-center justify-between gap-2">
-                <span class="text-xs font-bold text-ink-800">設定日幣匯率 (1 JPY)：</span>
-                <div class="flex items-center gap-1.5">
-                    <input type="number" id="exchangeRateInput" step="0.0001" value="0.2072"
-                        class="w-20 text-right font-bold text-sm text-terracotta-600 bg-white rounded-lg px-2 py-1 border border-cream-300 focus:outline-none focus:border-terracotta-400"
-                        onchange="updateExchangeRate(this.value)" oninput="updateExchangeRate(this.value)">
-                    <span class="text-xs font-bold text-ink-700">NT$</span>
+                class="hidden bg-cream-100 border border-cream-300 rounded-2xl px-3 py-2.5 space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                    <span class="text-xs font-bold text-ink-800">日幣匯率 (1 JPY)：</span>
+                    <div class="flex items-center gap-1.5">
+                        <input type="number" id="exchangeRateInput" step="0.0001" value="0.2072"
+                            class="w-20 text-right font-bold text-sm text-terracotta-600 bg-white rounded-lg px-2 py-1 border border-cream-300 focus:outline-none focus:border-terracotta-400"
+                            onchange="updateExchangeRate(this.value)" oninput="updateExchangeRate(this.value)">
+                        <span class="text-xs font-bold text-ink-700">NT$</span>
+                    </div>
+                </div>
+                <div class="flex items-center justify-between gap-2 pt-1.5 border-t border-cream-200">
+                    <span id="rateStatusText" class="text-[11px] text-ink-700">自動更新匯率（即期中價）</span>
+                    <button type="button" id="refreshRateBtn" onclick="fetchLatestExchangeRate(true)"
+                        class="text-[11px] font-bold text-sage-700 bg-white hover:bg-sage-50 border border-sage-500/40 rounded-full px-2.5 py-1 flex items-center gap-1 transition-colors shrink-0 disabled:opacity-50">
+                        <span id="refreshRateIcon">🔄</span>
+                        <span id="refreshRateLabel">立即更新</span>
+                    </button>
                 </div>
             </div>
 
@@ -672,8 +682,13 @@
         ];
 
         // 應用程式狀態
+        const RATE_REFRESH_INTERVAL_MS = 6 * 60 * 60 * 1000; // 每 6 小時自動檢查一次最新匯率
+        let _isFetchingRate = false;
+
         let appState = {
             exchangeRate: 0.2072,
+            rateMode: 'auto', // 'auto' | 'manual'
+            rateUpdatedAt: null,
             selectedScenario: 'paypay',
             expenses: [],
             quotaNotes: {
@@ -810,16 +825,130 @@
             showToast('已帶入「記一筆」日幣金額', '📝');
         }
 
+        function renderRateStatus() {
+            const statusEl = document.getElementById('rateStatusText');
+            if (!statusEl) return;
+
+            if (appState.rateMode === 'manual') {
+                statusEl.textContent = '手動匯率（點右側恢復自動更新）';
+                return;
+            }
+
+            if (appState.rateUpdatedAt) {
+                const d = new Date(appState.rateUpdatedAt);
+                const now = new Date();
+                const isToday = d.getFullYear() === now.getFullYear() &&
+                    d.getMonth() === now.getMonth() &&
+                    d.getDate() === now.getDate();
+                const hh = String(d.getHours()).padStart(2, '0');
+                const mm = String(d.getMinutes()).padStart(2, '0');
+                const dateLabel = isToday ? `今天 ${hh}:${mm}` : `${d.getMonth() + 1}/${d.getDate()} ${hh}:${mm}`;
+                statusEl.textContent = `自動更新（即期中價・${dateLabel}）`;
+            } else {
+                statusEl.textContent = '自動更新匯率（即期中價）';
+            }
+        }
+
+        function applyRateToUI(rate, syncInput = true) {
+            const displayStr = Number(rate).toFixed(4);
+            document.getElementById('headerRateDisplay').textContent = displayStr;
+            if (syncInput) {
+                document.getElementById('exchangeRateInput').value = displayStr;
+            }
+            renderRateStatus();
+            onQuickJpyInput(document.getElementById('quickJpyInput').value);
+            renderAdvisorResult();
+            updateLogTwdPreview();
+            renderExpenseDashboard();
+        }
+
         function updateExchangeRate(val) {
             const rate = parseFloat(val);
             if (!isNaN(rate) && rate > 0) {
                 appState.exchangeRate = rate;
-                document.getElementById('headerRateDisplay').textContent = rate;
+                appState.rateMode = 'manual';
                 saveState();
-                onQuickJpyInput(document.getElementById('quickJpyInput').value);
-                renderAdvisorResult();
-                updateLogTwdPreview();
-                renderExpenseDashboard();
+                applyRateToUI(rate, false);
+            }
+        }
+
+        async function fetchJsonWithTimeout(url, timeoutMs = 6000) {
+            const controller = new AbortController();
+            const timer = setTimeout(() => controller.abort(), timeoutMs);
+            try {
+                const res = await fetch(url, { signal: controller.signal, cache: 'no-store' });
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                return await res.json();
+            } finally {
+                clearTimeout(timer);
+            }
+        }
+
+        async function fetchLatestExchangeRate(isManualTrigger = false) {
+            if (_isFetchingRate) return;
+            _isFetchingRate = true;
+
+            const btn = document.getElementById('refreshRateBtn');
+            const label = document.getElementById('refreshRateLabel');
+            if (btn && isManualTrigger) {
+                btn.disabled = true;
+                if (label) label.textContent = '更新中...';
+            }
+
+            const sources = [
+                {
+                    url: 'https://open.er-api.com/v6/latest/JPY',
+                    extract: data => (data && data.result === 'success' && data.rates) ? data.rates.TWD : null
+                },
+                {
+                    url: 'https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/jpy.json',
+                    extract: data => (data && data.jpy) ? data.jpy.twd : null
+                },
+                {
+                    url: 'https://latest.currency-api.pages.dev/v1/currencies/jpy.json',
+                    extract: data => (data && data.jpy) ? data.jpy.twd : null
+                }
+            ];
+
+            let fetchedRate = null;
+            for (const source of sources) {
+                try {
+                    const data = await fetchJsonWithTimeout(source.url);
+                    const candidate = parseFloat(source.extract(data));
+                    if (!isNaN(candidate) && candidate > 0.05 && candidate < 1.0) {
+                        fetchedRate = Math.round(candidate * 10000) / 10000;
+                        break;
+                    }
+                } catch (err) {
+                    console.warn('匯率來源暫時無法連線:', source.url, err);
+                }
+            }
+
+            _isFetchingRate = false;
+            if (btn && isManualTrigger) {
+                btn.disabled = false;
+                if (label) label.textContent = '立即更新';
+            }
+
+            if (fetchedRate !== null) {
+                appState.exchangeRate = fetchedRate;
+                appState.rateMode = 'auto';
+                appState.rateUpdatedAt = Date.now();
+                saveState();
+                applyRateToUI(fetchedRate, true);
+                if (isManualTrigger) {
+                    showToast(`已更新最新匯率：1 JPY ≈ ${fetchedRate.toFixed(4)} NT$`, '💱');
+                }
+            } else if (isManualTrigger) {
+                showToast('目前無法連線，沿用既有匯率', '📡');
+            }
+        }
+
+        function maybeAutoRefreshRate() {
+            if (appState.rateMode === 'manual') return;
+            const last = appState.rateUpdatedAt || 0;
+            if (Date.now() - last >= RATE_REFRESH_INTERVAL_MS) {
+                fetchLatestExchangeRate(false);
             }
         }
 
@@ -1276,12 +1405,22 @@
         // ==================== 8. 啟動應用程式 ====================
         window.addEventListener('DOMContentLoaded', () => {
             loadState();
-            document.getElementById('exchangeRateInput').value = appState.exchangeRate;
-            document.getElementById('headerRateDisplay').textContent = appState.exchangeRate;
+            const initialRateStr = Number(appState.exchangeRate).toFixed(4);
+            document.getElementById('exchangeRateInput').value = initialRateStr;
+            document.getElementById('headerRateDisplay').textContent = initialRateStr;
+            renderRateStatus();
             selectScenario(appState.selectedScenario);
             renderExpenseDashboard();
             renderCardsChecklist();
             renderJapaneseCards();
+            maybeAutoRefreshRate();
+        });
+
+        // 從主畫面切回前景時，若超過 6 小時自動更新匯率
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'visible') {
+                maybeAutoRefreshRate();
+            }
         });
     </script>
 </body>
