@@ -1,16 +1,29 @@
 <!DOCTYPE html>
 <html lang="zh-TW">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>2027 京都結帳管家</title>
+    <!-- 手機主畫面圖示與 PWA 設定 -->
+    <link rel="manifest" href="./manifest.json">
+    <link rel="icon" type="image/png" sizes="64x64" href="./favicon.png">
+    <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
+    <meta name="theme-color" content="#FDFBF7">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="KYOTO ¥">
     <!-- 載入 Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- 載入 Google Fonts (Noto Sans TC & Inter) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
-    
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap"
+        rel="stylesheet">
+
     <script>
         tailwind.config = {
             theme: {
@@ -67,37 +80,52 @@
             -webkit-tap-highlight-color: transparent;
             overscroll-behavior-y: none;
         }
+
         /* 自訂勾選框動畫 */
-        .custom-checkbox:checked + div {
+        .custom-checkbox:checked+div {
             background-color: #6B8E73;
             border-color: #6B8E73;
         }
-        .custom-checkbox:checked + div svg {
+
+        .custom-checkbox:checked+div svg {
             display: block;
         }
+
         /* 隱藏數字輸入框上下箭頭 */
-        input[type=number]::-webkit-inner-spin-button, 
-        input[type=number]::-webkit-outer-spin-button { 
-            -webkit-appearance: none; 
-            margin: 0; 
+        input[type=number]::-webkit-inner-spin-button,
+        input[type=number]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
         }
+
         input[type=number] {
             -moz-appearance: textfield;
         }
+
         /* 平滑淡入 */
         .tab-panel {
             animation: fadeIn 0.2s ease-out;
         }
+
         @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(4px); }
-            to { opacity: 1; transform: translateY(0); }
+            from {
+                opacity: 0;
+                transform: translateY(4px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
         }
     </style>
 </head>
+
 <body class="min-h-screen pb-24 select-none">
 
     <!-- 頂部固定資訊列 -->
-    <header class="sticky top-0 z-30 bg-cream-50/95 backdrop-blur-md border-b border-cream-200 px-4 pt-3.5 pb-3 shadow-xs">
+    <header
+        class="sticky top-0 z-30 bg-cream-50/95 backdrop-blur-md border-b border-cream-200 px-4 pt-3.5 pb-3 shadow-xs">
         <div class="max-w-lg mx-auto space-y-2.5">
             <!-- 標題與可展開匯率設定按鈕 -->
             <div class="flex items-center justify-between gap-2">
@@ -108,7 +136,7 @@
                     </div>
                     <p class="text-[11px] text-ink-700 font-medium">2027/04/06 – 04/10 ｜ 三卡攻略・記帳・溝通卡</p>
                 </div>
-                <button type="button" onclick="toggleRateSetting()" 
+                <button type="button" onclick="toggleRateSetting()"
                     class="text-[11px] font-bold text-ink-700 bg-cream-100 hover:bg-cream-200 border border-cream-300 rounded-full px-2.5 py-1 flex items-center gap-1 transition-colors shrink-0">
                     <span>⚙️ 匯率</span>
                     <span id="headerRateDisplay" class="text-terracotta-600">0.2072</span>
@@ -116,10 +144,11 @@
             </div>
 
             <!-- 可收合的匯率微調列 -->
-            <div id="rateSettingDrawer" class="hidden bg-cream-100 border border-cream-300 rounded-2xl px-3 py-2 flex items-center justify-between gap-2">
+            <div id="rateSettingDrawer"
+                class="hidden bg-cream-100 border border-cream-300 rounded-2xl px-3 py-2 flex items-center justify-between gap-2">
                 <span class="text-xs font-bold text-ink-800">設定日幣匯率 (1 JPY)：</span>
                 <div class="flex items-center gap-1.5">
-                    <input type="number" id="exchangeRateInput" step="0.0001" value="0.2072" 
+                    <input type="number" id="exchangeRateInput" step="0.0001" value="0.2072"
                         class="w-20 text-right font-bold text-sm text-terracotta-600 bg-white rounded-lg px-2 py-1 border border-cream-300 focus:outline-none focus:border-terracotta-400"
                         onchange="updateExchangeRate(this.value)" oninput="updateExchangeRate(this.value)">
                     <span class="text-xs font-bold text-ink-700">NT$</span>
@@ -130,7 +159,7 @@
             <div class="bg-white border border-cream-300 rounded-2xl p-2 shadow-2xs flex items-center gap-2">
                 <div class="relative flex-1 flex items-center">
                     <span class="absolute left-2.5 text-sm font-bold text-ink-700">¥</span>
-                    <input type="number" id="quickJpyInput" placeholder="輸入日幣換算..." 
+                    <input type="number" id="quickJpyInput" placeholder="輸入日幣換算..."
                         oninput="onQuickJpyInput(this.value)"
                         class="w-full pl-6 pr-7 py-1.5 bg-cream-50 rounded-xl text-sm sm:text-base font-bold text-ink-900 placeholder:font-normal placeholder:text-xs focus:outline-none focus:ring-2 focus:ring-terracotta-400/40 focus:bg-white">
                     <button type="button" id="clearQuickJpyBtn" onclick="clearQuickJpy()" aria-label="清除金額"
@@ -139,7 +168,8 @@
 
                 <div class="text-right shrink-0 px-1">
                     <div class="text-[10px] text-ink-700 leading-none">約合台幣</div>
-                    <div id="quickTwdOutput" class="text-sm sm:text-base font-bold text-terracotta-600 mt-0.5">NT$ 0</div>
+                    <div id="quickTwdOutput" class="text-sm sm:text-base font-bold text-terracotta-600 mt-0.5">NT$ 0
+                    </div>
                 </div>
 
                 <!-- 快捷帶入按鈕 -->
@@ -158,8 +188,10 @@
     </header>
 
     <!-- 全域提示訊息 Toast (取代 alert) -->
-    <div id="toastMessage" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-opacity duration-300">
-        <div class="bg-ink-900/90 text-white text-sm font-medium px-4 py-2.5 rounded-full shadow-lg flex items-center gap-2 whitespace-nowrap">
+    <div id="toastMessage"
+        class="fixed top-20 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-opacity duration-300">
+        <div
+            class="bg-ink-900/90 text-white text-sm font-medium px-4 py-2.5 rounded-full shadow-lg flex items-center gap-2 whitespace-nowrap">
             <span id="toastIcon">✅</span>
             <span id="toastText">已儲存</span>
         </div>
@@ -174,7 +206,8 @@
             <div class="bg-white rounded-3xl p-5 shadow-soft border border-cream-200 space-y-4">
                 <div class="flex items-center justify-between">
                     <h2 class="text-base font-bold text-ink-900 flex items-center gap-2">
-                        <span class="w-7 h-7 rounded-full bg-terracotta-100 text-terracotta-600 flex items-center justify-center text-sm">💡</span>
+                        <span
+                            class="w-7 h-7 rounded-full bg-terracotta-100 text-terracotta-600 flex items-center justify-center text-sm">💡</span>
                         選擇消費場景
                     </h2>
                     <span class="text-xs text-ink-700 bg-cream-100 px-2.5 py-1 rounded-full">即時推薦</span>
@@ -216,10 +249,11 @@
                     <label class="block text-xs font-bold text-ink-700 mb-1.5">預估結帳金額（選填，可自動試算省多少）</label>
                     <div class="relative flex items-center">
                         <span class="absolute left-3.5 text-base font-bold text-ink-700">¥</span>
-                        <input type="number" id="advisorJpyInput" placeholder="例如：1500 或 114400" 
+                        <input type="number" id="advisorJpyInput" placeholder="例如：1500 或 114400"
                             oninput="renderAdvisorResult()"
                             class="w-full pl-8 pr-28 py-3 bg-cream-50 border border-cream-300 rounded-2xl text-base font-bold text-ink-900 focus:outline-none focus:border-terracotta-400 focus:bg-white transition-colors">
-                        <span id="advisorTwdPreview" class="absolute right-3.5 text-xs font-bold text-terracotta-600 bg-terracotta-50 px-2.5 py-1 rounded-lg">
+                        <span id="advisorTwdPreview"
+                            class="absolute right-3.5 text-xs font-bold text-terracotta-600 bg-terracotta-50 px-2.5 py-1 rounded-lg">
                             ≈ NT$ 0
                         </span>
                     </div>
@@ -227,19 +261,20 @@
             </div>
 
             <!-- 推薦結果卡片 (依照使用者指定的簡潔格式設計) -->
-            <div id="advisorResultCard" class="bg-white rounded-3xl p-5 shadow-soft border-2 border-sage-500/30 space-y-4">
+            <div id="advisorResultCard"
+                class="bg-white rounded-3xl p-5 shadow-soft border-2 border-sage-500/30 space-y-4">
                 <!-- 由 JS 動態渲染內容 -->
             </div>
         </section>
 
         <!-- ==================== TAB 2: 記一筆 (Expense Logger & Summary) ==================== -->
         <section id="tab-logger" class="tab-panel hidden space-y-4">
-            
+
             <!-- 總計儀表板 -->
             <div class="bg-gradient-to-br from-ink-800 to-ink-900 text-cream-50 rounded-3xl p-5 shadow-soft">
                 <div class="flex items-center justify-between mb-3">
                     <span class="text-xs font-medium text-cream-300 tracking-wider">京都旅費總覽</span>
-                    <button type="button" onclick="copyReportToClipboard()" 
+                    <button type="button" onclick="copyReportToClipboard()"
                         class="text-xs bg-white/15 hover:bg-white/25 active:scale-95 text-white px-3 py-1.5 rounded-full font-medium flex items-center gap-1.5 transition-all">
                         <span>📋</span> 複製LINE/記事本報表
                     </button>
@@ -261,14 +296,15 @@
             <!-- 新增記帳表單 -->
             <div class="bg-white rounded-3xl p-5 shadow-soft border border-cream-200 space-y-3.5">
                 <h2 class="text-base font-bold text-ink-900 flex items-center gap-2">
-                    <span class="w-7 h-7 rounded-full bg-mustard-100 text-mustard-600 flex items-center justify-center text-sm">✍️</span>
+                    <span
+                        class="w-7 h-7 rounded-full bg-mustard-100 text-mustard-600 flex items-center justify-center text-sm">✍️</span>
                     新增一筆消費
                 </h2>
 
                 <div class="grid grid-cols-1 gap-3">
                     <div>
                         <label class="block text-xs font-bold text-ink-700 mb-1">消費項目 / 店家</label>
-                        <input type="text" id="logItemInput" placeholder="例如：高島屋 LV、Lawson 零食、利木津巴士" 
+                        <input type="text" id="logItemInput" placeholder="例如：高島屋 LV、Lawson 零食、利木津巴士"
                             class="w-full px-3.5 py-2.5 bg-cream-50 border border-cream-300 rounded-xl text-sm text-ink-900 focus:outline-none focus:border-sage-500 focus:bg-white">
                     </div>
 
@@ -283,7 +319,8 @@
                         </div>
                         <div>
                             <label class="block text-xs font-bold text-ink-700 mb-1">約合台幣 (自動換算)</label>
-                            <div id="logTwdPreview" class="w-full px-3.5 py-2.5 bg-cream-100 border border-cream-200 rounded-xl text-sm font-bold text-ink-700">
+                            <div id="logTwdPreview"
+                                class="w-full px-3.5 py-2.5 bg-cream-100 border border-cream-200 rounded-xl text-sm font-bold text-ink-700">
                                 NT$ 0
                             </div>
                         </div>
@@ -311,7 +348,7 @@
                     </div>
                 </div>
 
-                <button type="button" onclick="addExpenseLog()" 
+                <button type="button" onclick="addExpenseLog()"
                     class="w-full py-3 bg-sage-600 hover:bg-sage-700 active:scale-[0.99] text-white font-bold text-sm rounded-2xl shadow-sm transition-all flex items-center justify-center gap-2 mt-1">
                     <span>＋</span> 新增記帳
                 </button>
@@ -329,7 +366,8 @@
             <div class="space-y-2.5 pt-1">
                 <div class="flex items-center justify-between px-1">
                     <h3 class="text-sm font-bold text-ink-800">消費明細紀錄 (<span id="expenseCountBadge">0</span>)</h3>
-                    <button type="button" id="clearAllBtn" onclick="confirmClearAllExpenses()" class="text-xs text-terracotta-600 hover:underline hidden">
+                    <button type="button" id="clearAllBtn" onclick="confirmClearAllExpenses()"
+                        class="text-xs text-terracotta-600 hover:underline hidden">
                         清空全部紀錄
                     </button>
                 </div>
@@ -385,7 +423,8 @@
     </main>
 
     <!-- 底部固定導航列 (4 Tabs, Non-swiping) -->
-    <nav class="fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-cream-200 shadow-nav pb-safe">
+    <nav
+        class="fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-cream-200 shadow-nav pb-safe">
         <div class="max-w-lg mx-auto grid grid-cols-4 h-16">
             <button type="button" onclick="switchTab('advisor')" data-tab="advisor"
                 class="nav-btn active flex flex-col items-center justify-center gap-1 text-terracotta-600 transition-colors">
@@ -414,20 +453,26 @@
     </nav>
 
     <!-- 全螢幕日文溝通字卡 Modal -->
-    <div id="jpFullscreenModal" class="fixed inset-0 z-50 bg-ink-900/95 backdrop-blur-sm hidden flex-col justify-between p-6 text-white" onclick="closeJpModal()">
+    <div id="jpFullscreenModal"
+        class="fixed inset-0 z-50 bg-ink-900/95 backdrop-blur-sm hidden flex-col justify-between p-6 text-white"
+        onclick="closeJpModal()">
         <div class="flex items-center justify-between">
-            <span id="modalJpBadge" class="text-xs font-bold bg-terracotta-500 text-white px-3 py-1 rounded-full">結帳必備</span>
-            <button type="button" onclick="closeJpModal()" class="w-10 h-10 rounded-full bg-white/15 flex items-center justify-center text-xl font-bold">✕</button>
+            <span id="modalJpBadge"
+                class="text-xs font-bold bg-terracotta-500 text-white px-3 py-1 rounded-full">結帳必備</span>
+            <button type="button" onclick="closeJpModal()"
+                class="w-10 h-10 rounded-full bg-white/15 flex items-center justify-center text-xl font-bold">✕</button>
         </div>
 
-        <div class="my-auto bg-white text-ink-900 rounded-3xl p-7 shadow-2xl space-y-5 border-4 border-terracotta-400" onclick="event.stopPropagation()">
+        <div class="my-auto bg-white text-ink-900 rounded-3xl p-7 shadow-2xl space-y-5 border-4 border-terracotta-400"
+            onclick="event.stopPropagation()">
             <div class="text-sm font-bold text-terracotta-600 flex items-center gap-1.5">
                 <span>👉</span> <span id="modalJpTitle">請用日幣（JPY）結帳</span>
             </div>
             <p id="modalJpMain" class="text-2xl sm:text-3xl font-bold leading-snug tracking-wide text-ink-900">
                 日本円（JPY）でお支払いをお願いします。
             </p>
-            <p id="modalJpSub" class="text-base sm:text-lg font-medium leading-relaxed text-ink-700 border-t border-cream-200 pt-4">
+            <p id="modalJpSub"
+                class="text-base sm:text-lg font-medium leading-relaxed text-ink-700 border-t border-cream-200 pt-4">
                 外貨建て（米ドル・台湾ドルなど）ではなく、日本円のまま決済してください。
             </p>
             <div class="bg-cream-100 rounded-2xl p-3.5 space-y-1">
@@ -442,13 +487,16 @@
     </div>
 
     <!-- 自訂確認刪除對話框 Modal (取代 window.confirm) -->
-    <div id="confirmDialogModal" class="fixed inset-0 z-50 bg-ink-900/60 backdrop-blur-xs hidden items-center justify-center p-4">
+    <div id="confirmDialogModal"
+        class="fixed inset-0 z-50 bg-ink-900/60 backdrop-blur-xs hidden items-center justify-center p-4">
         <div class="bg-white rounded-3xl p-6 max-w-sm w-full shadow-xl space-y-4">
             <h3 class="text-base font-bold text-ink-900" id="confirmDialogTitle">確認刪除？</h3>
             <p class="text-sm text-ink-700" id="confirmDialogDesc">確定要移除這筆紀錄嗎？此動作無法復原。</p>
             <div class="grid grid-cols-2 gap-2.5 pt-2">
-                <button type="button" onclick="closeConfirmDialog()" class="py-2.5 rounded-xl bg-cream-100 text-ink-800 font-bold text-sm">取消</button>
-                <button type="button" id="confirmDialogActionBtn" class="py-2.5 rounded-xl bg-terracotta-500 text-white font-bold text-sm">確定刪除</button>
+                <button type="button" onclick="closeConfirmDialog()"
+                    class="py-2.5 rounded-xl bg-cream-100 text-ink-800 font-bold text-sm">取消</button>
+                <button type="button" id="confirmDialogActionBtn"
+                    class="py-2.5 rounded-xl bg-terracotta-500 text-white font-bold text-sm">確定刪除</button>
             </div>
         </div>
     </div>
@@ -1237,4 +1285,5 @@
         });
     </script>
 </body>
+
 </html>
