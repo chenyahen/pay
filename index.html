@@ -220,7 +220,7 @@
                             class="w-7 h-7 rounded-full bg-terracotta-100 text-terracotta-600 flex items-center justify-center text-sm">💡</span>
                         選擇消費場景
                     </h2>
-                    <span class="text-xs text-ink-700 bg-cream-100 px-2.5 py-1 rounded-full">即時推薦</span>
+                    <span class="text-xs font-bold text-sage-700 bg-sage-50 border border-sage-500/25 px-2.5 py-1 rounded-full">2027 最新版</span>
                 </div>
 
                 <!-- 四大情境按鈕網格 -->
@@ -235,22 +235,22 @@
                     <button type="button" onclick="selectScenario('dining')" data-scenario="dining"
                         class="scenario-btn text-left p-3.5 rounded-2xl border-2 border-cream-200 bg-cream-50 hover:bg-cream-100 transition-all">
                         <div class="text-lg mb-1">🍜</div>
-                        <div class="font-bold text-sm text-ink-900">一般餐廳 / 實體刷卡</div>
-                        <div class="text-xs text-ink-700 mt-0.5">餐廳用餐、交通感應、一般店</div>
+                        <div class="font-bold text-sm text-ink-900">餐廳 / 實體・交通卡</div>
+                        <div class="text-xs text-ink-700 mt-0.5">餐廳用餐、Apple Pay 加值交通卡</div>
                     </button>
 
                     <button type="button" onclick="selectScenario('luxury')" data-scenario="luxury"
                         class="scenario-btn text-left p-3.5 rounded-2xl border-2 border-cream-200 bg-cream-50 hover:bg-cream-100 transition-all">
                         <div class="text-lg mb-1">👜</div>
                         <div class="font-bold text-sm text-ink-900">精品百貨 / LV 大額</div>
-                        <div class="text-xs text-ink-700 mt-0.5">高島屋、專櫃精品、高單價</div>
+                        <div class="text-xs text-ink-700 mt-0.5">高島屋、專櫃精品、大額拆刷</div>
                     </button>
 
                     <button type="button" onclick="selectScenario('drugstore')" data-scenario="drugstore"
                         class="scenario-btn text-left p-3.5 rounded-2xl border-2 border-cream-200 bg-cream-50 hover:bg-cream-100 transition-all">
                         <div class="text-lg mb-1">💊</div>
                         <div class="font-bold text-sm text-ink-900">藥妝 / 伴手禮採購</div>
-                        <div class="text-xs text-ink-700 mt-0.5">松本清、唐吉訶德、免稅店</div>
+                        <div class="text-xs text-ink-700 mt-0.5">松本清、唐吉訶德、BicCamera</div>
                     </button>
                 </div>
 
@@ -341,9 +341,9 @@
                             <label class="block text-xs font-bold text-ink-700 mb-1">使用卡片 / 支付方式</label>
                             <select id="logCardSelect" onchange="onLogCardChange()"
                                 class="w-full px-3 py-2.5 bg-cream-50 border border-cream-300 rounded-xl text-sm font-medium text-ink-900 focus:outline-none focus:border-sage-500 focus:bg-white">
-                                <option value="taishin">台新 Richart 卡 (Pay著刷/Pay+)</option>
-                                <option value="cathay">國泰世華 CUBE 卡 (趣旅行)</option>
-                                <option value="union">聯邦銀行實體卡 (LV/精品)</option>
+                                <option value="taishin">台新 Richart 卡 (Pay著刷 3.8% / 玩旅刷 3.3%)</option>
+                                <option value="cathay">國泰世華 CUBE 卡 (趣旅行 3%～3.3%)</option>
+                                <option value="union">聯邦吉鶴卡 (高島屋/Apple Pay 最高 8%)</option>
                                 <option value="cash">現金 / ICOCA 交通卡</option>
                             </select>
                         </div>
@@ -391,11 +391,14 @@
         <section id="tab-cards" class="tab-panel hidden space-y-4">
             <div class="bg-sage-50 border border-sage-500/25 rounded-3xl p-4 flex items-center justify-between">
                 <div>
-                    <h2 class="text-base font-bold text-sage-700">出發前設定檢查清單</h2>
-                    <p class="text-xs text-ink-700 mt-0.5">在家先完成方案切換與綁定，日本結帳免手忙腳亂</p>
+                    <div class="flex items-center gap-1.5">
+                        <h2 class="text-base font-bold text-sage-700">出發前設定檢查清單</h2>
+                        <span class="text-[10px] font-bold bg-sage-600 text-white px-2 py-0.5 rounded-full">2027 最新</span>
+                    </div>
+                    <p class="text-xs text-ink-700 mt-0.5">依 2027 最新三卡權益整理，在家先完成綁定與登錄</p>
                 </div>
-                <div class="text-right">
-                    <span id="checklistProgressText" class="text-lg font-bold text-sage-700">0/7</span>
+                <div class="text-right shrink-0">
+                    <span id="checklistProgressText" class="text-lg font-bold text-sage-700">0/10</span>
                     <div class="text-[11px] text-ink-700">已完成</div>
                 </div>
             </div>
@@ -405,14 +408,16 @@
                 <!-- 由 JS 動態渲染 -->
             </div>
 
-            <!-- 2027 Q2 更新小提醒 -->
-            <div class="bg-mustard-50 border border-mustard-500/30 rounded-2xl p-4 text-xs text-ink-800 space-y-1.5">
+            <!-- 2027 Q2 更新與日本免稅新制小提醒 -->
+            <div class="bg-mustard-50 border border-mustard-500/30 rounded-2xl p-4 text-xs text-ink-800 space-y-2">
                 <div class="font-bold text-mustard-600 flex items-center gap-1.5">
-                    <span>📅</span> 2027 年 4 月出發前提醒
+                    <span>📅</span> 2027 年 4 月出發前必看新制提醒
                 </div>
-                <p class="leading-relaxed text-ink-700">
-                    旅遊期間為 <strong>2027/04/06 – 04/10</strong>（適逢 2027 年第二季）。出發前 1 週（約 3 月底至 4 月初）記得再次確認各銀行最新回饋上限與登錄資格喔！
-                </p>
+                <ul class="space-y-1.5 leading-relaxed text-ink-700 list-disc pl-4">
+                    <li><strong>日本免稅「先付後退」新制（2026/11 上路）</strong>：結帳先付含稅全額（同店同日未稅滿 ¥5,000），已取消消耗品 50 萬上限與密封袋；回程<strong>托運行李前</strong>務必先帶免稅品與護照至機場海關 KIOSK 機台／查驗區確認再退稅（建議提早 3～4 小時到機場）。</li>
+                    <li><strong>CUBE 卡 2027 變更</strong>：3/1 起每月加碼消費上限調整為「信用額度 + 20 萬元」；Airbnb 與 Booking.com 已退出「趣旅行」指定訂房平台。</li>
+                    <li><strong>出發前 1 週（3 月底）</strong>：記得確認各銀行 2027 Q2 限時加碼活動是否需重新登錄或領券！</li>
+                </ul>
             </div>
         </section>
 
@@ -514,6 +519,7 @@
     <script>
         // ==================== 1. 狀態與預設資料結構 ====================
         const STORAGE_KEY = 'kyoto_checkout_manager_2027_v1';
+        const RULES_VERSION = '2027.04-v2';
 
         const CARD_META = {
             taishin: {
@@ -522,7 +528,7 @@
                 shortName: '台新 Pay+ / Pay著刷',
                 badgeBg: 'bg-terracotta-100 text-terracotta-600',
                 defaultRate: 3.8,
-                defaultQuotaNote: 'Pay著刷最高 3.8%（留意 Richart Life 優惠券與上限）'
+                defaultQuotaNote: 'Level 2（台新帳戶自扣）：Pay著刷 3.8%（Pay+ 掃 PayPay 免 1.5%）／玩旅刷 3.3% 無上限'
             },
             cathay: {
                 id: 'cathay',
@@ -530,15 +536,15 @@
                 shortName: 'CUBE 趣旅行 / Apple Pay',
                 badgeBg: 'bg-sage-100 text-sage-700',
                 defaultRate: 3.0,
-                defaultQuotaNote: '趣旅行 3%～3.3% 小樹點無上限'
+                defaultQuotaNote: '2027 趣旅行 L2 3% / L3 3.3%（3/1 起月上限為額度 + 20 萬，含交通卡加值）'
             },
             union: {
                 id: 'union',
-                name: '聯邦銀行實體卡',
-                shortName: '聯邦實體卡 (LV/精品)',
+                name: '聯邦吉鶴卡',
+                shortName: '聯邦吉鶴卡 (高島屋/Apple Pay)',
                 badgeBg: 'bg-mustard-100 text-mustard-600',
-                defaultRate: 2.5,
-                defaultQuotaNote: 'LV / 百貨大額實體刷卡主力（依當期活動追蹤）'
+                defaultRate: 4.0,
+                defaultQuotaNote: '日幣 2.5% 無上限＋Apple Pay 登錄 1.5%（月上限600）＋高島屋等11大店 3%（上限600，勿走QUICPay）'
             },
             cash: {
                 id: 'cash',
@@ -554,53 +560,61 @@
             paypay: {
                 title: '超商 / PayPay 掃碼',
                 primaryCardId: 'taishin',
-                primaryTitle: '台新 Pay+（Richart 卡「Pay著刷」方案）',
-                rateMin: 3.0,
+                primaryTitle: '台新 Pay+（Richart 卡「Pay著刷」Level 2）',
+                rateMin: 3.8,
                 rateMax: 3.8,
-                rateLabel: '約 3%～3.8%',
-                backupTitle: '國泰世華 CUBE 卡（Apple Pay 感應）',
+                defaultLogRate: 3.8,
+                rateLabel: '3.8% 免手續費',
+                backupTitle: '聯邦吉鶴卡 Apple Pay（三大超商最高 8%，勿走 QUICPay）或 CUBE「趣旅行」3%～3.3%',
                 reminders: [
-                    '結帳時出示「台新 Pay+」支援日本 PayPay 掃碼付款，可省 1.5% 海外交易手續費。',
-                    '若店家不支援掃碼僅能感應刷卡，直接改用 Apple Pay 刷國泰 CUBE 卡。'
+                    '打開 Richart Life App「海外支付（台新 Pay+）」主掃／被掃日本 PayPay，台幣即時扣款直接免 1.5% 海外手續費（需已設台新帳戶自扣達 Level 2）。',
+                    '⚠️ Richart 卡每日限切 1 次方案，當日消費統一依最後停留方案計算——當天已切「Pay著刷」請勿再切去「玩旅刷」。',
+                    '7-11、全家、LAWSON 也屬聯邦吉鶴卡 11 大熱門商店，已登錄且用 Apple Pay 信用卡感應（勿走 QUICPay）在上限內最高可疊加至 8%。'
                 ]
             },
             dining: {
-                title: '一般餐廳 / 實體刷卡',
+                title: '餐廳 / 實體・交通卡',
                 primaryCardId: 'cathay',
                 primaryTitle: '國泰世華 CUBE 卡（切換「趣旅行」＋ Apple Pay）',
                 rateMin: 3.0,
                 rateMax: 3.3,
-                rateLabel: '約 3%～3.3%',
-                backupTitle: '台新 Richart 卡（實體刷卡 / 台新 Pay+）',
+                defaultLogRate: 3.0,
+                rateLabel: '3%～3.3% 無上限',
+                backupTitle: '台新 Richart 卡「玩旅刷」3.3%（限當日未用 Pay著刷）或聯邦吉鶴卡 Apple Pay 4%～5%',
                 reminders: [
-                    '海外實體餐廳與交通感應享 3%～3.3% 小樹點無上限（需扣 1.5% 海外手續費）。',
-                    '刷卡機若跳出幣別選擇，務必請店員以「日幣 (JPY)」結帳。'
+                    '2027 上半年「趣旅行」達 Level 2（自動扣繳／App 繳費）享 3%、Level 3 享 3.3% 小樹點；Apple 錢包加值 Suica / PASMO / ICOCA 也適用！',
+                    '2027/3/1 起 CUBE 每月加碼消費上限調整為「當日信用額度 + 20 萬元」；切勿誤切「固定回饋」（海外僅 2.5% 且 6 月底前無法切回）。',
+                    '餐廳刷卡機若跳出幣別選擇，務必請店員以「日幣 (JPY)」結帳。'
                 ]
             },
             luxury: {
                 title: '精品百貨 / LV 大額',
                 primaryCardId: 'union',
-                primaryTitle: '聯邦銀行實體卡（LV / 精品大額主力）',
-                rateMin: 2.5,
-                rateMax: 4.0,
-                rateLabel: '約 2.5%～4%',
-                backupTitle: '國泰世華 CUBE 卡（Apple Pay 感應，3%～3.3% 無上限）',
+                primaryTitle: '聯邦吉鶴卡（高島屋 11 大店＋Apple Pay）→ 超額改刷 CUBE「趣旅行」',
+                rateMin: 3.0,
+                rateMax: 8.0,
+                defaultLogRate: 4.0,
+                rateLabel: '最高 5%～8%',
+                backupTitle: '國泰世華 CUBE 卡「趣旅行」3%～3.3%（超額大筆主力）或聯邦實體卡 2.5% 無上限',
                 reminders: [
-                    '大額精品建議使用實體卡插卡或感應，結帳前先確認信用額度充足。',
-                    '出示日文溝通字卡要求「日本円 (JPY) 結帳」，並於百貨退稅櫃檯辦理退稅。'
+                    '高島屋屬聯邦吉鶴卡 11 大熱門商店（+3% 上限 600 元／約刷 NT$2 萬），搭已登錄 Apple Pay 感應（+1.5% 月上限 600 元／約刷 NT$4 萬；前月帳單滿 3 萬再 +1%）與基本 2.5% 最高 8%（⚠️ 勿走 QUICPay；超過加碼上限改刷 CUBE 3%～3.3% 更划算）。',
+                    '2026/11 起日本免稅全面改「先付後退」：專櫃先刷含稅全額並收妥單據，回程托運行李前務必帶商品與護照至機場海關機台確認再領退稅。',
+                    '大額結帳前先確認額度充足，並出示日文溝通字卡要求「日本円 (JPY) 結帳」。'
                 ]
             },
             drugstore: {
                 title: '藥妝 / 伴手禮採購',
                 primaryCardId: 'taishin',
-                primaryTitle: '台新 Pay+（支援 PayPay 藥妝店）或 CUBE 卡感應',
-                rateMin: 3.0,
-                rateMax: 3.8,
-                rateLabel: '約 3%～3.8%',
-                backupTitle: '國泰世華 CUBE 卡（Apple Pay 感應）',
+                primaryTitle: '台新 Pay+（Pay著刷 3.8% 免手續費）或聯邦吉鶴卡（唐吉訶德 / 電器最高 8%）',
+                rateMin: 3.8,
+                rateMax: 8.0,
+                defaultLogRate: 3.8,
+                rateLabel: '3.8%～8%',
+                backupTitle: '國泰世華 CUBE 卡「趣旅行」Apple Pay 感應 3%～3.3%',
                 reminders: [
-                    '松本清、唐吉訶德等大型藥妝多數支援 PayPay（用台新 Pay+ 掃碼免 1.5% 手續費）。',
-                    '滿 ¥5,000（未稅）記得走免稅專用櫃檯出示護照辦理退稅。'
+                    '松本清、大國藥妝、唐吉訶德多支援 PayPay：用台新 Pay+（Pay著刷）享 3.8% 且免 1.5% 海外手續費，無額度壓力。',
+                    '在唐吉訶德、Bic Camera、Yodobashi（聯邦 11 大熱門商店）已登錄時，刷吉鶴卡 Apple Pay 感應（勿走 QUICPay）於上限內最高可拿 8%。',
+                    '2026/11 免稅新制：同店同日未稅滿 ¥5,000 先付含稅價，已取消消耗品 50 萬上限與透明密封袋（境內不可拆封使用），離境托運前於機場海關機台辦理退稅。'
                 ]
             }
         };
@@ -608,36 +622,42 @@
         const DEFAULT_CHECKLIST = [
             {
                 cardId: 'taishin',
-                cardName: '台新 Richart 卡',
+                cardName: '台新 Richart 卡（7+1 權益）',
                 tag: '超商 / PayPay 掃碼主力',
+                summary: '權益延至 2027/12/31｜Pay著刷 3.8%（Pay+ 掃 PayPay 免 1.5%）｜玩旅刷 3.3%｜每日限切 1 次',
                 colorClass: 'border-terracotta-400/40 bg-terracotta-50/40',
                 badgeClass: 'bg-terracotta-100 text-terracotta-600',
                 items: [
-                    { id: 'ts_1', text: '改方案為「Pay著刷」', done: false },
-                    { id: 'ts_2', text: '領取「Richart Life」優惠', done: false },
-                    { id: 'ts_3', text: '確認已綁定台新 Pay+（可掃日本 PayPay）', done: false }
+                    { id: 'ts_1', text: '確認已設定「台新帳戶自動扣繳卡費」達 Level 2（否則降為 1.3%）', done: false },
+                    { id: 'ts_2', text: '出發日於 Richart Life App 切為「Pay著刷」（每日限切 1 次，23:59 前生效）', done: false },
+                    { id: 'ts_3', text: '開通「台新 Pay+」海外支付並確認可出示／掃描日本 PayPay', done: false },
+                    { id: 'ts_4', text: '領取 Richart Life 當期優惠券與日本藥妝／電器折價券', done: false }
                 ]
             },
             {
                 cardId: 'cathay',
-                cardName: '國泰世華 CUBE App',
-                tag: '餐廳 / 實體感應主力',
+                cardName: '國泰世華 CUBE 卡（2027 H1）',
+                tag: '餐廳 / 實體・交通卡主力',
+                summary: '2027/1–6 趣旅行 L2 3% / L3 3.3%｜含 Apple Pay 加值 Suica/ICOCA｜3/1 起上限為額度 + 20 萬',
                 colorClass: 'border-sage-500/40 bg-sage-50/40',
                 badgeClass: 'bg-sage-100 text-sage-700',
                 items: [
-                    { id: 'ct_1', text: '將權益切換為「趣旅行」', done: false },
-                    { id: 'ct_2', text: '確認手機已綁定 Apple Pay', done: false }
+                    { id: 'ct_1', text: '確認 CUBE App 達 Level 2 以上（自動扣繳／App 繳費）並切為「趣旅行」', done: false },
+                    { id: 'ct_2', text: '確認未誤切「固定回饋」（海外僅 2.5%，切換後至 2027/6/30 無法切回）', done: false },
+                    { id: 'ct_3', text: '領取 CUBE 優惠券專區日本加碼券，並確認已綁定 Apple Pay（含交通卡加值）', done: false }
                 ]
             },
             {
                 cardId: 'union',
-                cardName: '聯邦銀行',
-                tag: 'LV 精品 / 大額實體卡',
+                cardName: '聯邦吉鶴卡（日本加碼主力）',
+                tag: '高島屋 / 11大店 / LV 實體',
+                summary: '日幣 2.5% 無上限｜Apple Pay 登錄 +1.5%（滿 3 萬 +1%）｜11 大商店含高島屋 +3%（勿走 QUICPay）',
                 colorClass: 'border-mustard-500/40 bg-mustard-50/40',
                 badgeClass: 'bg-mustard-100 text-mustard-600',
                 items: [
-                    { id: 'ub_1', text: '攜帶實體卡（LV 專櫃刷卡用）', done: false },
-                    { id: 'ub_2', text: '確認可用信用額度與海外交易開通', done: false }
+                    { id: 'ub_1', text: '至聯邦官網完成「日本行動支付加碼（Apple Pay +1.5%）」活動登錄', done: false },
+                    { id: 'ub_2', text: '手機已綁定 Apple Pay，結帳走信用卡感應（⚠️ 切勿告知店員走 QUICPay）', done: false },
+                    { id: 'ub_3', text: '攜帶實體卡（LV／大額專櫃備用），確認信用額度與海外交易已開通', done: false }
                 ]
             }
         ];
@@ -659,7 +679,7 @@
                 jpMain: '免税（Tax-Free）の手続きはできますか？',
                 jpSub: '免税カウンターはどこにありますか？',
                 romaji: 'Men-zei no te-tsu-zu-ki wa de-ki-ma-su-ka? (請問可以辦退稅嗎？)',
-                desc: '結帳前確認是否為免稅櫃檯，以及退稅櫃檯位置。'
+                desc: '結帳前確認是否支援免稅登記（2026/11 新制先付含稅價，保留單據於離境機場退稅）。'
             },
             {
                 id: 'jp_paypay',
@@ -672,12 +692,12 @@
             },
             {
                 id: 'jp_applepay',
-                badge: 'CUBE 卡感應',
-                title: '可用 Apple Pay 感應刷卡嗎？',
+                badge: 'CUBE / 吉鶴卡感應',
+                title: '可用 Apple Pay 信用卡感應嗎？（非 QUICPay）',
                 jpMain: 'クレジットカードのタッチ決済（Apple Pay）は使えますか？',
-                jpSub: 'Visa / Mastercard のタッチ決済でお願いします。',
-                romaji: 'Ta-cchi ke-ssai wa tsu-ka-e-ma-su-ka? (可以用感應支付嗎？)',
-                desc: '餐廳或一般商店使用國泰 CUBE 卡感應支付時使用。'
+                jpSub: 'QUICPay ではなく、クレジットカードのタッチ決済でお願いします。',
+                romaji: 'Kurejitto kādo no tacchi kessai de onegai shimasu. (請用信用卡感應，非 QUICPay)',
+                desc: '刷國泰 CUBE 或聯邦吉鶴卡 Apple Pay 感應時使用，避免店員誤按 QUICPay 導致吉鶴卡加碼失效。'
             }
         ];
 
@@ -686,15 +706,16 @@
         let _isFetchingRate = false;
 
         let appState = {
+            rulesVersion: RULES_VERSION,
             exchangeRate: 0.2072,
             rateMode: 'auto', // 'auto' | 'manual'
             rateUpdatedAt: null,
             selectedScenario: 'paypay',
             expenses: [],
             quotaNotes: {
-                taishin: 'Pay著刷最高 3.8%（出發前確認 Richart Life 優惠券）',
-                cathay: '趣旅行 3%～3.3% 小樹點無上限',
-                union: 'LV 精品 / 實體刷卡主力（依當期活動追蹤）'
+                taishin: CARD_META.taishin.defaultQuotaNote,
+                cathay: CARD_META.cathay.defaultQuotaNote,
+                union: CARD_META.union.defaultQuotaNote
             },
             checklist: JSON.parse(JSON.stringify(DEFAULT_CHECKLIST))
         };
@@ -705,12 +726,47 @@
                 const saved = localStorage.getItem(STORAGE_KEY);
                 if (saved) {
                     const parsed = JSON.parse(saved);
+                    const needsRulesUpgrade = parsed.rulesVersion !== RULES_VERSION;
+
+                    // 升級時保留舊勾選狀態，並套用 2027 最新版三卡檢查清單與額度備註
+                    let mergedChecklist = JSON.parse(JSON.stringify(DEFAULT_CHECKLIST));
+                    if (Array.isArray(parsed.checklist) && parsed.checklist.length) {
+                        if (!needsRulesUpgrade) {
+                            mergedChecklist = parsed.checklist;
+                        } else {
+                            const doneMap = {};
+                            parsed.checklist.forEach(g => {
+                                (g.items || []).forEach(it => {
+                                    if (it.done) doneMap[it.id] = true;
+                                });
+                            });
+                            mergedChecklist.forEach(g => {
+                                g.items.forEach(it => {
+                                    if (doneMap[it.id]) it.done = true;
+                                });
+                            });
+                        }
+                    }
+
+                    const mergedQuotaNotes = needsRulesUpgrade
+                        ? {
+                            taishin: CARD_META.taishin.defaultQuotaNote,
+                            cathay: CARD_META.cathay.defaultQuotaNote,
+                            union: CARD_META.union.defaultQuotaNote
+                        }
+                        : { ...appState.quotaNotes, ...(parsed.quotaNotes || {}) };
+
                     appState = {
                         ...appState,
                         ...parsed,
-                        quotaNotes: { ...appState.quotaNotes, ...(parsed.quotaNotes || {}) },
-                        checklist: parsed.checklist && parsed.checklist.length ? parsed.checklist : appState.checklist
+                        rulesVersion: RULES_VERSION,
+                        quotaNotes: mergedQuotaNotes,
+                        checklist: mergedChecklist
                     };
+
+                    if (needsRulesUpgrade) {
+                        saveState();
+                    }
                 }
             } catch (e) {
                 console.error('讀取本地資料失敗:', e);
@@ -987,15 +1043,25 @@
             }
 
             let savingText = '';
+            let splitTipHtml = '';
             if (jpyVal > 0) {
                 const minSave = (twdVal * rule.rateMin) / 100;
                 const maxSave = (twdVal * rule.rateMax) / 100;
                 const saveRange = Math.round(minSave) === Math.round(maxSave)
                     ? `NT$ ${formatNumber(maxSave)} 元`
                     : `NT$ ${formatNumber(minSave)}～${formatNumber(maxSave)} 元`;
-                savingText = `以匯率 ${appState.exchangeRate} 估算，¥${formatNumber(jpyVal)} 約 NT$${formatNumber(twdVal)}，預估省約 ${saveRange}`;
+                savingText = `以匯率 ${Number(appState.exchangeRate).toFixed(4)} 估算，¥${formatNumber(jpyVal)} 約 NT$${formatNumber(twdVal)}，預估回饋約 ${saveRange}`;
+
+                if (appState.selectedScenario === 'luxury' && twdVal > 40000) {
+                    splitTipHtml = `
+                        <div class="bg-mustard-50 border border-mustard-500/35 rounded-2xl p-3 text-xs text-ink-800 leading-relaxed">
+                            <span class="font-bold text-mustard-600">💎 大額拆刷建議：</span>
+                            本筆約 NT$${formatNumber(twdVal)} 已超過聯邦加碼上限（高島屋 3% 約刷 NT$2 萬、Apple Pay 1.5% 約刷 NT$4 萬），超出部分建議改刷 <strong>國泰 CUBE「趣旅行」3%～3.3%</strong> 更划算！
+                        </div>
+                    `;
+                }
             } else {
-                savingText = `預估約 ${rule.rateLabel} 回饋（輸入日幣金額可自動試算省多少台幣）`;
+                savingText = `預估約 ${rule.rateLabel} 回饋（輸入日幣金額可自動試算回饋台幣與大額拆刷建議）`;
             }
 
             const container = document.getElementById('advisorResultCard');
@@ -1019,6 +1085,8 @@
                         （${savingText}）
                     </div>
 
+                    ${splitTipHtml}
+
                     <div class="bg-cream-50 border border-cream-200 rounded-2xl p-3 space-y-1">
                         <div class="text-[11px] font-bold text-ink-700">🔄 備案選擇</div>
                         <div class="text-xs sm:text-sm font-bold text-ink-900">${rule.backupTitle}</div>
@@ -1026,7 +1094,7 @@
 
                     <div class="space-y-1.5 pt-1">
                         <div class="text-xs font-bold text-terracotta-600 flex items-center gap-1">
-                            <span>⚡</span> 結帳前快速提醒
+                            <span>⚡</span> 2027 最新結帳提醒
                         </div>
                         <ul class="space-y-1 text-xs text-ink-700 list-disc pl-4 leading-relaxed">
                             ${rule.reminders.map(r => `<li>${r}</li>`).join('')}
@@ -1034,7 +1102,7 @@
                     </div>
 
                     <div class="pt-2 border-t border-cream-200 flex items-center justify-between gap-2">
-                        <button type="button" onclick="quickLogFromAdvisor('${rule.primaryCardId}', ${rule.rateMax})"
+                        <button type="button" onclick="quickLogFromAdvisor('${rule.primaryCardId}', ${rule.defaultLogRate || rule.rateMax})"
                             class="w-full py-2.5 px-4 bg-terracotta-500 hover:bg-terracotta-600 active:scale-[0.99] text-white font-bold text-xs sm:text-sm rounded-xl shadow-xs transition-all flex items-center justify-center gap-1.5">
                             <span>✍️</span> 就刷這張・直接帶入「記一筆」
                         </button>
@@ -1310,8 +1378,9 @@
                 <div class="rounded-3xl p-4 border ${group.colorClass} space-y-3">
                     <div class="flex items-center justify-between gap-2">
                         <h3 class="text-sm font-bold text-ink-900">${group.cardName}</h3>
-                        <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full ${group.badgeClass}">${group.tag}</span>
+                        <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full ${group.badgeClass} shrink-0">${group.tag}</span>
                     </div>
+                    ${group.summary ? `<div class="text-[11px] font-medium text-ink-700 bg-white/75 border border-cream-200/80 rounded-xl px-3 py-1.5 leading-relaxed">${group.summary}</div>` : ''}
                     <div class="space-y-2">
                         ${group.items.map(item => `
                             <label class="flex items-center gap-3 bg-white/90 p-3 rounded-2xl border border-cream-200 cursor-pointer active:scale-[0.99] transition-transform">
